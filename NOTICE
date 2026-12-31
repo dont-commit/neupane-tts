@@ -1,0 +1,33 @@
+Neupane TTS · Windows narration editor
+Based on pguso/kokoro (revision b42bd5c) under Apache-2.0.
+https://github.com/pguso/kokoro
+
+Changes include a native editor, Windows distribution, dynamic ONNX Runtime
+loading, explicit CPU and DirectML sessions, voice interpolation, document
+import, rendering, captions, local history and audio export.
+
+Kokoro-82M by hexgrad and the ONNX Community conversion are downloaded
+separately from https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+at revision 1939ad2a8e416c0acfeecc08a694d14ef25f2231. The optional DirectML
+adapter reshapes six transposed convolutions without modifying model weights.
+See tools/derive-dml.cjs and assets/directml.txt.
+
+Microsoft ONNX Runtime 1.24.4 is distributed with its license and notices.
+The separate runner-mp3 executable uses shine-rs 0.1.6, GNU Library GPL v2.
+Its Rust source, library source and license accompany the binary in licenses.
+The included CMU Pronouncing Dictionary is copyright Carnegie Mellon University.
+See licenses/CMUdict.txt for its redistribution conditions and disclaimer.
+Other package attributions appear in licenses/Rust-packages.txt.
+
+Optional components are downloaded separately by the user. No model, voice,
+audio.cpp runtime or eSpeak binary is inside the Runner archives.
+Kyutai Pocket TTS, English model converted to Q8_0 by audio.cpp.
+Original weights under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Kyutai Pocket TTS https://github.com/kyutai-labs/pocket-tts
+English GGUF and Alba https://huggingface.co/audio-cpp/audio.cpp-gguf
+revision 0dc9c9307387635eb7731ae879671026c6994824
+audio.cpp v0.9.10-preview, ShugoAI LLC https://github.com/0xShug0/audio.cpp
+eSpeak NG https://github.com/espeak-ng/espeak-ng via espeakng-loader 0.2.4
+https://pypi.org/project/espeakng-loader/0.2.4/
+The optional helper source is tools/ipa.rs. Check the applicable terms
+for each downloaded model, embedding and runtime before redistributing.

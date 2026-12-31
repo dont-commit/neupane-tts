@@ -1,0 +1,33 @@
+{
+  "schema": 2,
+  "title": "A quiet morning",
+  "blocks": [
+    {
+      "id": "opening",
+      "text": "In the quiet of the morning, a new story begins.",
+      "voice": "af_heart",
+      "gap": 0.45
+    },
+    {
+      "id": "second",
+      "text": "A single voice can tell a story. Three voices can give it a different color.",
+      "voice": "am_adam",
+      "source": {
+        "mix": [
+          [
+            "am_adam",
+            60
+          ],
+          [
+            "am_michael",
+            25
+          ],
+          [
+            "am_fenrir",
+            15
+          ]
+        ]
+      }
+    }
+  ]
+}
