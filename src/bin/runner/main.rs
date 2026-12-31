@@ -69,7 +69,12 @@ fn main() {
         let _ = fs::write(data_dir().join("panic.log"), err.to_string());
     }));
     let cpu = binary("onnxruntime.dll");
-    unsafe { std::env::set_var("ORT_DYLIB_PATH", cpu) }
+    // Configure the process before any worker starts. English uses built-in
+    // pronunciation even if an unrelated eSpeak binary is on PATH.
+    unsafe {
+        std::env::set_var("ORT_DYLIB_PATH", cpu);
+        std::env::set_var("KOKORO_ESPEAK_NG", "0");
+    }
     if std::env::args().nth(1).as_deref() == Some("--check") {
         let mode = std::env::args().nth(2).unwrap_or("cpu".into());
         if !matches!(

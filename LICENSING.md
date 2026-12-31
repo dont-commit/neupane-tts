@@ -10,7 +10,9 @@ The editor is an independent adaptation of [pguso/kokoro at b42bd5c](https://git
 | CMU Pronouncing Dictionary | [Carnegie Mellon notice and conditions](licenses/CMUdict.txt) apply to the included dictionary. This acknowledgement does not imply endorsement. |
 | ONNX Runtime | [Microsoft MIT license](https://github.com/microsoft/onnxruntime/blob/main/LICENSE). The Windows package includes the license and third-party notices from the pinned NuGet package. |
 | MP3 helper | A standalone process uses [shine-rs 0.1.6](https://crates.io/crates/shine-rs/0.1.6), GNU Library GPL v2. Its source, the encoder source, license and build files accompany the Windows package. The editor passes PCM over standard input. Recipients can rebuild and replace the helper. |
-| Other Rust dependencies | Versions are pinned in Cargo.lock. Packaging inventories the resolved Windows crates and copies available notices and license files. The inventory can include build and test dependencies. For MPL-covered crates, retain the corresponding source and terms. |
+| Other Rust dependencies | Versions are pinned in Cargo.lock. Packaging inventories the resolved Windows crates and copies available notices and license files. The inventory can include build and test dependencies. The Windows package includes source for MPL-covered Symphonia crates, license texts for the bundled egui fonts and [additional notices](licenses). |
+
+Misaki-rs declares MIT and adapts [hexgrad/Misaki](https://github.com/hexgrad/misaki). The crate embeds a lexicon and tagger data. Review the upstream data terms if replacing or redistributing the lexicon independently. The public build excludes the unused legacy eSpeak dictionary, pinyin data and C backend.
 
 To rebuild the MP3 helper, use this checkout and run `cargo build --locked --release --no-default-features --bin runner-mp3`. Close the editor, replace `runner-mp3.exe` in the application directory and reopen it. Keep the same input and argument format. The project imposes no restrictions on modification or reverse engineering for debugging those changes.
 

@@ -5,7 +5,7 @@ $stage="target\bundle-$([DateTime]::UtcNow.Ticks)"
 New-Item -ItemType Directory -Force $stage,$Output,"$stage\licenses" | Out-Null
 Copy-Item -LiteralPath $Binary -Destination "$stage/NeupaneTTS.exe"
 Copy-Item app/runner-mp3.exe,$Ipa,tools/optional-engines.ps1,app/onnxruntime.dll,app/onnxruntime_providers_shared.dll,LICENSE,RUNNER.md,LICENSING.md,NOTICE $stage
-Copy-Item licenses/CMUdict.txt "$stage/licenses/"
+Copy-Item licenses/*.txt "$stage/licenses/"
 New-Item -ItemType Directory -Force "$stage/licenses/rebuild/src/bin"|Out-Null
 Copy-Item Cargo.toml,Cargo.lock,build.rs "$stage/licenses/rebuild/"
 Copy-Item src/bin/runner-mp3.rs "$stage/licenses/rebuild/src/bin/"
@@ -16,6 +16,12 @@ if($LASTEXITCODE){throw 'Missing cargo metadata'}
 $listing=foreach($n in $meta.packages){
  $source=Split-Path $n.manifest_path
  $folder="$stage\licenses\$($n.name)-$($n.version)"
+ if($n.name -eq 'epaint_default_fonts'){
+  New-Item -Type Directory -Force $folder|Out-Null
+  $fonts=Get-ChildItem -LiteralPath $source -Recurse -File -Filter '*.txt'
+  if($fonts.Count -lt 4){throw 'Missing font notices'}
+  Copy-Item -LiteralPath $fonts.FullName -Destination $folder
+ }
  $licenses=Get-ChildItem $source -File | Where-Object Name -Match '^(LICENSE|COPYING|NOTICE|COPYRIGHT|UNLICENSE)'
  if($licenses){New-Item -Type Directory -Force $folder | Out-Null;Copy-Item -LiteralPath $licenses.FullName -Destination $folder}
  if($n.name -eq 'shine-rs' -or $n.license -eq 'MPL-2.0'){New-Item -Type Directory -Force $folder|Out-Null;Copy-Item -LiteralPath "$source\src","$source\Cargo.toml" -Recurse -Destination $folder;if($n.name -eq 'shine-rs'){Copy-Item src/bin/runner-mp3.rs $folder}}

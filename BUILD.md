@@ -13,6 +13,8 @@ The script verifies and extracts the pinned ONNX Runtime 1.24.4 NuGet package wi
 
 ## Verification
 
+    $env:KOKORO_ESPEAK_NG="0"
+    cargo test --locked --lib --no-default-features
     ./tools/fixtures.ps1
     ./tools/check.ps1 downloads
     ./tools/check.ps1 manager
@@ -36,6 +38,8 @@ The creator check exercises project migration, recovery, take approval, caption 
 ## Packaging
 
     ./tools/package.ps1
+    ./tools/source-package.ps1
+    ./tools/check-setup.ps1
 
 Produces the installer, ZIP and hashes under dist/V1.5. Pass -Output to select another directory. The installer embeds the ZIP, extracts it under the current user's Programs directory and creates a Start menu shortcut. The --test flag writes the shortcut inside the install directory and skips opening the editor. Set LOCALAPPDATA to a disposable directory for installer testing.
 

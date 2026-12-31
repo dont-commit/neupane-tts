@@ -26,9 +26,18 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev cmake build-essential pkg-config espeak-ng
       - name: Test the library used by the editor
+        env:
+          KOKORO_ESPEAK_NG: "0"
         run: cargo test --locked --lib --no-default-features
+      - name: Test system eSpeak separately
+        if: runner.os == 'Linux'
+        env:
+          KOKORO_G2P_REQUIRE_ESPEAK: "1"
+        run: cargo test --locked --lib --no-default-features g2p::tests::test_g2p_long_quality_paragraph -- --exact
       - name: Test optional bundled pronunciation on Linux
         if: runner.os == 'Linux'
+        env:
+          KOKORO_ESPEAK_NG: "0"
         run: cargo test --locked --lib
 
   windows:
