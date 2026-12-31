@@ -5,11 +5,11 @@
 Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine is installed, you can keep working offline without an account.
 
 <p>
-  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Setup.exe"><img src="assets/download-installer.svg" width="223" height="46" alt="Download Windows installer"></a>
-  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Windows-x64.zip"><img src="assets/download-portable.svg" width="205" height="46" alt="Download portable ZIP"></a>
+  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Setup.exe"><img src="assets/download-installer.svg" width="223" height="46" alt="Download Windows installer"></a>
+  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Windows-x64.zip"><img src="assets/download-portable.svg" width="205" height="46" alt="Download portable ZIP"></a>
 </p>
 
-**Windows x64 · 1.5.0 RC 1** · [Release notes](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.1) · [Checksums](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/SHA256SUMS.txt) · [Source ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Source.zip)
+**Windows x64 · 1.5.0 RC 2** · [Release notes](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.2) · [Checksums](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/SHA256SUMS.txt) · [Source ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Source.zip)
 
 This preview is unsigned. Windows may show an unknown publisher warning. Verify the download against the SHA-256 checksums before running it.
 
@@ -19,7 +19,7 @@ This preview is unsigned. Windows may show an unknown publisher warning. Verify 
 
 ## Get started
 
-1. Run the [Windows installer](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Setup.exe), or extract the entire [portable ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Windows-x64.zip) and open `NeupaneTTS.exe`. Keep the DLLs and helpers together.
+1. Run the [Windows installer](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Setup.exe), or extract the entire [portable ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Windows-x64.zip) and open `NeupaneTTS.exe`. Keep the DLLs and helpers together.
 2. Click **Download Kokoro** or **Download Pocket TTS**. The app fetches and verifies the files and opens your editor. If an engine is already available, choose **Use**. You can also open the editor offline.
 3. Paste your script, choose a voice under **Clip settings**, then select **Generate all** or press **Ctrl+Enter**. Play the result and export your audio.
 

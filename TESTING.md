@@ -25,7 +25,7 @@ The [Windows MSVC job](https://github.com/dont-commit/neupane-tts/actions/runs/5
 
 ## Windows x64 preview
 
-The [tagged MSVC build](https://github.com/dont-commit/neupane-tts/actions/runs/52909896679/job/163804545813) produced the [1.5.0 RC 1 downloads](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.1). The binaries are unsigned.
+The [tagged MSVC build](https://github.com/dont-commit/neupane-tts/actions/runs/52917658470/job/163829969092) produced the [1.5.0 RC 2 downloads](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.2). The binaries are unsigned.
 
 - Checked the three packaged files against SHA256SUMS.txt. Compared every file in the source ZIP with its Git blob at the tag. Verified the portable ZIP contains the expected executables, license notices and rebuild sources.
 - Tested a clean install and an update in an isolated profile, including shortcut creation, executable matching, editor checks and data retention. Rendered speech using Kokoro FP32 and Pocket TTS from the extracted ZIP.
@@ -35,7 +35,7 @@ The [tagged MSVC build](https://github.com/dont-commit/neupane-tts/actions/runs/
 
 A fresh anonymous clone reproduced the expected Git commit. All tracked files passed the source inventory check. The checked-in images show only the application and demonstration text. The example audio uses generated speech and canonical PCM WAV headers with no extra metadata. Local binaries, build logs, profiles, workspace paths and developer Git history are excluded.
 
-- Compared all 97 files in the source ZIP against the clean checkout. All matched, and SHA-256 checks passed for the three packaged files.
+- Compared all 101 files in the source ZIP against the clean checkout. All matched, and SHA-256 checks passed for the three packaged files.
 - Checked the Windows ZIP for the CMUdict acknowledgement, runtime notices, four font notices, additional parser and pronunciation licenses, encoder sources and six MPL source trees. No optional voice packs, model weights or helper runtimes were included.
 - Rebuilt the separate MP3 helper from the package rebuild directory and decoded its sample as 24 kHz mono MP3.
 - Tested isolated installation and an in-place update. The shortcut, executable hash and user data marker survived. The portable archive rendered with just INT8 and one voice. A missing runtime, blocked destination and existing output failed without replacing the original file.
