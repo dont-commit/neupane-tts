@@ -58,6 +58,12 @@
 
 **Status rules** — Checked items are present in the local candidate. Unchecked items are open. **Partial** means a narrower implementation exists. **Experimental** means the feature works on the test device but needs broader testing. A checked implementation does not imply public release. Keep IDs stable, update the checkbox in the same change as the feature and add verification evidence to [TESTING.md](TESTING.md). Phase assignments are recommendations.
 
+## 1.5.0 RC 2 · Timeline playback
+
+- [x] Put **Listen during generation** beside **Script view** and share the saved setting with Audio.
+- [x] Route Pause, Resume and Ctrl+Space to live audio, including before the first chunk and after rendering finishes. Keep job pause and cancellation separate.
+- [x] Show the light Timeline with live listening enabled at the top of the README. Keep the dark screenshot linked.
+
 ## Public release checklist carried forward from V1
 
 - [x] R01 Build and test the Windows application with MSVC. The [hosted Windows job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705731) passed setup, imports, downloads, CPU speech, exports, automation, packaging and installation. Windows and Ubuntu library checks passed. See the [macOS library job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705634) for its independent result.

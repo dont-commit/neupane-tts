@@ -13,9 +13,9 @@ Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine 
 
 This preview is unsigned. Windows may show an unknown publisher warning. Verify the download against the SHA-256 checksums before running it.
 
-![Neupane TTS in dark mode with narration clips, a waveform and captions](assets/timeline-dark.png)
+![Neupane TTS in light mode with two voices, captions and the Listen during generation control](assets/timeline-light.png)
 
-[First launch](assets/first-launch.png) · [Light theme](assets/timeline-light.png) · [Example project](assets/examples/narration.json) · [Kokoro audio](assets/examples/heart.wav) · [Pocket audio](assets/examples/alba.wav)
+[First launch](assets/first-launch.png) · [Dark theme](assets/timeline-dark.png) · [Example project](assets/examples/narration.json) · [Kokoro audio](assets/examples/heart.wav) · [Pocket audio](assets/examples/alba.wav)
 
 ## Get started
 
@@ -36,6 +36,7 @@ This preview is unsigned. Windows may show an unknown publisher warning. Verify 
 
 - **Start with a script.** Import TXT, Markdown, DOCX, EPUB or a text-based PDF. Split paragraphs into clips and fix recurring names with pronunciation rules.
 - **Cast each speaker.** Assign a different voice to a host and a guest, blend up to eight Kokoro voices, save a preset and set the pace and pauses per clip.
+- **Listen while you work.** Turn on **Listen during generation** in the Timeline toolbar. Use the square Pause button or **Ctrl+Space** to pause and resume the audio while generation continues.
 - **Keep the good takes.** Audition variations, lock approved lines and regenerate edits. The timeline shows waveform peaks, voice lanes and captions. Switch to Script view for longer edits.
 - **Deliver to your editor.** Apply loudness presets for YouTube, Shorts, podcasts or audiobooks. Export WAV, FLAC or MP3, individual clips, chapters and SRT, WebVTT or JSON captions. Review estimated word timings before publishing.
 - **Work in batches.** Process folders in a batch or use the [CLI and optional localhost API](RUNNER.md#automation). Windows controls light and dark mode by default.

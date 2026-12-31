@@ -95,7 +95,9 @@ Batch accepts UTF-8 TXT and Markdown, standard DOCX, reflowable EPUB and text PD
 
 ## Finish audio
 
-Audio has separate controls for listening and delivery. Speed changes playback only. Zoom centers the waveform around the playhead. Seek to a position and choose Set in or Set out, or Shift-click and Ctrl-click the waveform. Play range auditions the selection. Loop repeats it. Listen during generation monitors raw chunks as they finish. A rendered track can sound different after processing.
+Audio has separate controls for listening and delivery. Speed changes playback only. Zoom centers the waveform around the playhead. Seek to a position and choose Set in or Set out, or Shift-click and Ctrl-click the waveform. Play range auditions the selection. Loop repeats it. Enable **Listen during generation** beside **Script view** on the Timeline or in the Audio listening controls. Both use the same saved setting. With Generate all, each section plays as it becomes available. Enabling listening midway starts with the next section.
+
+Use the square **Pause** button or **Ctrl+Space** to pause playback. Resume from the same spot even if generation finished while you were paused. **Pause job** pauses generation between chunks. **Stop** clears queued audio and leaves generation running. **Cancel** ends the job. The live audio plays before final processing, so the exported track may sound different.
 
 Choose a mastering preset or enable Process track and set the target loudness and true-peak ceiling. Trim edges removes quiet material at the beginning and end of the whole track. Lead, tail and fade are in milliseconds. The optional compressor controls dynamics. Generate again and compare raw and processed audio. Raw comparison uses the assembled track before mastering, including the Studio peak setting. Peak protection can keep the final loudness below target. Meters describe the 24 kHz track before output conversion. The raw comparison remains available for the current render. Reopening history loads the finished audio.
 

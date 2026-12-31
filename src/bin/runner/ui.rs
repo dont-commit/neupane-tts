@@ -357,7 +357,7 @@ impl Runner {
         {
             return false;
         }
-        self.stop();
+        self.stop_all();
         self.d.reset_audio();
         self.w.full = None;
         self.timeline.muted.clear();
@@ -431,13 +431,11 @@ impl Runner {
                 return;
             }
         }
-        self.d.monitor = None;
+        self.stop_all();
         self.w.start(batch.is_some());
-        if !short && batch.is_none() && self.d.prefs.stream {
-            self.stop();
-            let (tx, rx) = channel();
-            *self.w.control.stream.lock().unwrap() = Some(tx);
-            self.d.chunks = Some(rx);
+        self.d.full_render = !short && batch.is_none();
+        if self.d.full_render && self.d.prefs.stream {
+            self.start_live();
         }
         self.w.lib.remember(&p.blocks[0].voice);
         let _ = self.w.lib.save();
@@ -450,7 +448,6 @@ impl Runner {
             preview: short,
             cancel: c.clone(),
         };
-        self.stop();
         self.submit(
             if let Some(out) = batch {
                 Task::Batch(j, vec![], out, self.format.clone())
@@ -460,6 +457,61 @@ impl Runner {
             Some(c),
         )
     }
+    fn start_live(&mut self) {
+        self.stop_all();
+        if let Ok((device, handle)) = OutputStream::try_default()
+            && let Ok(sink) = Sink::try_new(&handle)
+        {
+            self.attach_live(sink, Some(device));
+        } else {
+            self.say("No playback device. Generation can continue.", true);
+        }
+    }
+    fn attach_live(&mut self, sink: Sink, device: Option<OutputStream>) {
+        sink.set_volume(self.w.lib.volume);
+        let (tx, rx) = channel();
+        *self.w.control.stream.lock().unwrap() = Some(tx);
+        self.d.monitor = Some(LivePlayback {
+            sink,
+            _device: device,
+            chunks: Some(rx),
+        });
+    }
+    fn end_live(&mut self) {
+        *self.w.control.stream.lock().unwrap() = None;
+        self.d.monitor = None;
+    }
+    fn stop_all(&mut self) {
+        self.end_live();
+        self.stop();
+    }
+    fn toggle_playback(&mut self) {
+        if let Some(live) = &self.d.monitor {
+            if live.sink.is_paused() {
+                live.sink.play();
+            } else {
+                live.sink.pause();
+            }
+        } else if self.player.is_some() {
+            self.stop();
+        } else if self.take.is_some() {
+            self.play();
+        }
+    }
+    fn playing(&self) -> bool {
+        self.d
+            .monitor
+            .as_ref()
+            .map_or(self.player.is_some(), |live| !live.sink.is_paused())
+    }
+    fn playback_label(&self) -> &'static str {
+        match &self.d.monitor {
+            Some(live) if live.sink.is_paused() => "Resume listening",
+            Some(_) => "Pause listening",
+            None if self.player.is_some() => "Pause",
+            None => "Play",
+        }
+    }
     fn stop(&mut self) {
         self.player = None;
     }
@@ -467,8 +519,7 @@ impl Runner {
         self.play_range(self.d.looping)
     }
     fn play_range(&mut self, range: bool) {
-        self.d.monitor = None;
-        self.stop();
+        self.stop_all();
         let Some(t) = &self.take else { return };
         if range && (self.pos < self.d.start || self.pos >= self.d.end) {
             self.pos = self.d.start;
@@ -502,11 +553,17 @@ impl Runner {
         while let Ok(ev) = self.rx.try_recv() {
             if !matches!(ev, Event::Progress(_)) {
                 if self.w.started.take().is_some() {
-                    self.d.drain(self.w.lib.volume);
-                    self.d.chunks = None;
-                    *self.w.control.stream.lock().unwrap() = None;
-                    if matches!(ev, Event::Error(_)) {
-                        self.d.monitor = None;
+                    if self.d.full_render {
+                        self.d.full_render = false;
+                        *self.w.control.stream.lock().unwrap() = None;
+                        if matches!(ev, Event::Ready(_, false)) {
+                            if let Some(live) = &mut self.d.monitor {
+                                live.drain();
+                                live.chunks = None;
+                            }
+                        } else {
+                            self.d.monitor = None;
+                        }
                     }
                     if self.w.batch && self.d.prefs.notify && matches!(ev, Event::Done(_)) {
                         notify_batch()
@@ -677,7 +734,17 @@ impl Runner {
                 if self.busy && self.cancel.is_some() {
                     if self.w.started.is_some() {
                         let paused = self.w.control.paused.load(Ordering::Relaxed);
-                        if ui.link(if paused { "Resume" } else { "Pause" }).clicked() {
+                        let action = match (paused, self.d.monitor.is_some()) {
+                            (true, true) => "Resume job",
+                            (false, true) => "Pause job",
+                            (true, false) => "Resume",
+                            (false, false) => "Pause",
+                        };
+                        if ui
+                            .link(action)
+                            .on_hover_text("Pause or resume generation between chunks")
+                            .clicked()
+                        {
                             self.w.control.paused.store(!paused, Ordering::Relaxed);
                             if paused {
                                 if let Some(t) = self.w.paused_at.take() {
@@ -689,6 +756,9 @@ impl Runner {
                         }
                     }
                     if ui.link("Cancel").clicked() {
+                        if self.d.full_render {
+                            self.end_live();
+                        }
                         self.cancel.as_ref().unwrap().store(true, Ordering::Relaxed)
                     }
                 } else if playable {
@@ -702,8 +772,8 @@ impl Runner {
                         if let Some((_, s)) = &self.player {
                             s.set_volume(self.w.lib.volume)
                         }
-                        if let Some((_, s)) = &self.d.monitor {
-                            s.set_volume(self.w.lib.volume)
+                        if let Some(live) = &self.d.monitor {
+                            live.sink.set_volume(self.w.lib.volume)
                         }
                     }
                     ui.label(sub(if self.preview {
@@ -726,6 +796,8 @@ impl Runner {
             .show(ctx, |ui| {
                 let t = self.take.clone();
                 let playable = t.is_some();
+                let can_listen = playable || self.d.monitor.is_some();
+                let label = self.playback_label();
                 let duration = t.as_ref().map_or(0., |t| t.seconds());
                 ui.allocate_ui_with_layout(
                     vec2(ui.available_width(), 48.),
@@ -733,20 +805,20 @@ impl Runner {
                     |ui| {
                         let (r, act) = ui.allocate_exact_size(Vec2::splat(43.), Sense::click());
                         act.widget_info(|| {
-                            WidgetInfo::labeled(WidgetType::Button, playable, "Play or pause")
+                            WidgetInfo::labeled(WidgetType::Button, can_listen, label)
                         });
                         let c = r.center();
                         let paint = ui.painter();
                         paint.rect_filled(
                             r,
                             8,
-                            if playable {
+                            if can_listen {
                                 shade(LILAC)
                             } else {
                                 Color32::from_rgb(78, 111, 129)
                             },
                         );
-                        if self.player.is_some() {
+                        if self.playing() {
                             for dx in [-6., 2.] {
                                 paint.rect_filled(
                                     Rect::from_min_size(c + vec2(dx, -7.), vec2(4., 14.)),
@@ -761,24 +833,17 @@ impl Runner {
                                 Stroke::NONE,
                             ));
                         }
-                        if playable
+                        if can_listen
                             && act
                                 .on_hover_cursor(CursorIcon::PointingHand)
-                                .on_hover_text("Play / pause")
+                                .on_hover_text(format!("{label}   Ctrl+Space"))
                                 .clicked()
                         {
-                            if self.player.is_some() {
-                                self.stop()
-                            } else {
-                                self.play()
-                            }
+                            self.toggle_playback();
                         }
                         ui.add_space(7.);
                         if ui.small_button("Stop").clicked() {
-                            self.d.monitor = None;
-                            self.d.chunks = None;
-                            *self.w.control.stream.lock().unwrap() = None;
-                            self.stop();
+                            self.stop_all();
                             self.pos = 0.;
                         }
                         if ui.small_button("−5s").clicked() {
@@ -834,7 +899,10 @@ impl Runner {
                                 },
                             );
                         }
-                        if playable && let Some(p) = seek.interact_pointer_pos() {
+                        if playable
+                            && self.d.monitor.is_none()
+                            && let Some(p) = seek.interact_pointer_pos()
+                        {
                             let resume = self.player.is_some();
                             self.stop();
                             self.pos =
@@ -849,11 +917,15 @@ impl Runner {
                                 self.play()
                             }
                         }
-                        ui.label(sub(format!(
-                            "{} / {}",
-                            precise(self.pos),
-                            precise(duration)
-                        )));
+                        if let Some(live) = &self.d.monitor {
+                            ui.label(sub(live.label()));
+                        } else {
+                            ui.label(sub(format!(
+                                "{} / {}",
+                                precise(self.pos),
+                                precise(duration)
+                            )));
+                        }
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             if btn(ui, "Export", 86., false, playable && !self.busy).clicked() {
                                 let ext = self.format.clone();
@@ -2083,9 +2155,49 @@ impl eframe::App for Runner {
 }
 pub(super) fn check_editor() -> Res<()> {
     let (tx, jobs) = channel();
-    let (_out, events) = channel();
+    let (out, events) = channel();
     let mut editor = Runner::new(tx, events);
     editor.draft = data_dir().join("editor-test.json");
+
+    // Exercise real rodio buffering without requiring a Windows audio device.
+    let ctx = Context::default();
+    let (sink, mut output) = Sink::new_idle();
+    editor.w.lib.volume = 1.;
+    editor.w.start(false);
+    editor.d.full_render = true;
+    editor.attach_live(sink, None);
+    assert!(editor.take.is_none() && editor.playing());
+    editor.toggle_playback();
+    assert_eq!(editor.playback_label(), "Resume listening");
+    assert!(!editor.w.control.paused.load(Ordering::Relaxed));
+    editor.w.control.push(&vec![12000; 2400]);
+    editor.d.monitor.as_ref().unwrap().drain();
+    assert!(output.by_ref().take(1000).all(|v| v == 0.));
+    editor.w.control.push(&vec![8000; 2400]);
+    out.send(Event::Ready(Arc::new(Take::default()), false))
+        .unwrap();
+    editor.poll(&ctx);
+    assert!(!editor.playing() && editor.take.is_some());
+    assert!(!editor.d.full_render);
+    assert!(editor.w.control.stream.lock().unwrap().is_none());
+    assert_eq!(editor.d.monitor.as_ref().unwrap().sink.len(), 2);
+    editor.toggle_playback();
+    assert!(output.by_ref().take(2000).any(|v| v > 0.));
+    editor.toggle_playback();
+    assert!(!editor.playing());
+    editor.stop_all();
+    assert!(editor.d.monitor.is_none());
+    let (sink, _idle) = Sink::new_idle();
+    editor.w.start(false);
+    editor.d.full_render = true;
+    editor.attach_live(sink, None);
+    editor.toggle_playback();
+    out.send(Event::Error("Cancelled".into())).unwrap();
+    editor.poll(&ctx);
+    assert!(editor.d.monitor.is_none());
+    assert!(editor.w.control.stream.lock().unwrap().is_none());
+    editor.take = None;
+    editor.w.full = None;
     editor.p = Project::default();
     editor.busy = true;
     let mut different = editor.p.clone();

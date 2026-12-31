@@ -15,6 +15,10 @@ Windows x64 release candidate. See the [native audit](AUDIT.md) and [remaining r
 
 An isolated forced exit left the saved script intact. Reopening showed the recovery prompt and a clean exit retained the original draft byte for byte. These checks do not cover hardware removal or power failure.
 
+## Live listening in RC 2
+
+The editor check uses a rodio queue without a playback device. It pauses before the first audio arrives, queues two chunks, completes generation while paused, resumes audible samples from the queue, stops and checks cancellation. The native preview showed the new Timeline control, paused and resumed listening, then returned to normal transport after Stop. The setting persisted across shutdown. The control fits at 940 × 610 and 1160 × 680.
+
 ## Hosted verification
 
 The [Windows MSVC job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705731) built the native app from a clean checkout. Document import, model downloads, repair, generation, export, CLI, local API, packaging and isolated installation passed. The library passed on Windows and Ubuntu. The Ubuntu job also checked system eSpeak and the bundled pronunciation feature. The [macOS library job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705634) is separate from Windows packaging. Only Windows is a desktop target.

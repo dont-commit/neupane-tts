@@ -52,6 +52,38 @@ impl Default for LayoutPrefs {
         }
     }
 }
+// Keep the output device alive while queued audio finishes after rendering.
+struct LivePlayback {
+    sink: Sink,
+    _device: Option<OutputStream>,
+    chunks: Option<Receiver<Vec<i16>>>,
+}
+impl LivePlayback {
+    fn drain(&self) {
+        if let Some(rx) = &self.chunks {
+            while let Ok(samples) = rx.try_recv() {
+                if !samples.is_empty() {
+                    self.sink.append(SamplesBuffer::new(1, 24000, samples));
+                }
+            }
+        }
+    }
+
+    fn finished(&self) -> bool {
+        self.chunks.is_none() && self.sink.empty()
+    }
+
+    fn label(&self) -> &'static str {
+        if self.sink.is_paused() {
+            "Audio paused"
+        } else if self.sink.empty() {
+            "Waiting for audio"
+        } else {
+            "Listening"
+        }
+    }
+}
+
 #[derive(Default)]
 struct Desk {
     prefs: LayoutPrefs,
@@ -72,8 +104,8 @@ struct Desk {
     start: f32,
     end: f32,
     looping: bool,
-    monitor: Option<(OutputStream, Sink)>,
-    chunks: Option<Receiver<Vec<i16>>>,
+    monitor: Option<LivePlayback>,
+    full_render: bool,
     chapter: bool,
     raw: bool,
     style: Option<(bool, bool, bool)>,
@@ -170,22 +202,6 @@ impl Desk {
         self.raw = false;
         self.zoom = 1.;
     }
-    fn drain(&mut self, volume: f32) {
-        if let Some(rx) = &self.chunks {
-            while let Ok(samples) = rx.try_recv() {
-                if self.monitor.is_none()
-                    && let Ok((out, h)) = OutputStream::try_default()
-                    && let Ok(s) = Sink::try_new(&h)
-                {
-                    s.set_volume(volume);
-                    self.monitor = Some((out, s));
-                }
-                if let Some((_, s)) = &self.monitor {
-                    s.append(SamplesBuffer::new(1, 24000, samples))
-                }
-            }
-        }
-    }
 }
 fn supported_dialog() -> rfd::FileDialog {
     rfd::FileDialog::new().add_filter("Portable project", &["kokoro"])
@@ -198,7 +214,7 @@ fn result_msg(r: Res<()>) -> (String, bool) {
 }
 fn diagnostics(ready: bool, gpu: bool, threads: usize) -> String {
     format!(
-        "Neupane TTS 1.5\nLast synthesis = {}\n{}\n{}\nWindows x64\nEngine available = {ready}\nDirectML = {gpu}\nThreads = {threads}\nOutput device detected = {}",
+        "Neupane TTS 1.5.0 RC 2\nLast synthesis = {}\n{}\n{}\nWindows x64\nEngine available = {ready}\nDirectML = {gpu}\nThreads = {threads}\nOutput device detected = {}",
         BACKEND.lock().unwrap().clone(),
         monitor(),
         fs::read_to_string(data_dir().join("Benchmark.txt")).unwrap_or_default(),
@@ -215,7 +231,14 @@ impl Runner {
     }
     fn events12(&mut self, ctx: &Context) {
         self.d.configure(ctx);
-        self.d.drain(self.w.lib.volume);
+        if let Some(live) = &self.d.monitor {
+            live.drain();
+            if live.finished() {
+                self.d.monitor = None;
+            } else if !live.sink.is_paused() {
+                ctx.request_repaint_after(Duration::from_millis(80));
+            }
+        }
         if !self.busy {
             let files = ctx.input(|i| {
                 i.raw
@@ -569,6 +592,21 @@ impl Runner {
     }
 }
 impl Runner {
+    fn live_toggle(&mut self, ui: &mut Ui) {
+        let mut enabled = self.d.prefs.stream;
+        if ui.checkbox(&mut enabled, "Listen during generation")
+            .on_hover_text("Hear each part as it finishes. Pause or resume listening with Ctrl+Space. Generation continues.")
+            .changed()
+        {
+            self.d.prefs.stream = enabled;
+            if !enabled {
+                self.end_live();
+            } else if self.d.full_render {
+                self.start_live();
+            }
+        }
+    }
+
     fn listening(&mut self, ui: &mut Ui) {
         ui.label(title("Listening", 18.));
         let duration = self.take.as_ref().map_or(0., |t| t.seconds());
@@ -624,8 +662,7 @@ impl Runner {
                 self.play_range(true)
             }
         });
-        ui.checkbox(&mut self.d.prefs.stream, "Listen during generation")
-            .on_hover_text("Monitor raw chunks while generating. Export uses the complete track.");
+        self.live_toggle(ui);
     }
     fn audio_page(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {

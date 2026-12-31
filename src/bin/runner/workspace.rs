@@ -270,6 +270,9 @@ impl Runner {
         );
     }
     fn seek_by(&mut self, seconds: f32) {
+        if self.d.monitor.is_some() {
+            return;
+        }
         let playing = self.player.is_some();
         self.stop();
         if let Some(t) = &self.take {
@@ -306,11 +309,7 @@ impl Runner {
             self.change(self.selected, "merge")
         }
         if ctrl(Key::Space) {
-            if self.player.is_some() {
-                self.stop()
-            } else {
-                self.play()
-            }
+            self.toggle_playback();
         }
         if ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowLeft)) {
             self.seek_by(-5.)

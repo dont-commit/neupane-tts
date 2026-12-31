@@ -348,9 +348,11 @@ impl Runner {
                     if tool(ui, '\u{e892}', "Back 5 seconds", false) {
                         self.seek_by(-5.)
                     }
-                    let playing = self.player.is_some();
+                    let playing = self.playing();
+                    let can_listen = self.d.monitor.is_some() || t.is_some();
+                    let label = self.playback_label();
                     let r = ui.add_enabled(
-                        t.is_some(),
+                        can_listen,
                         Button::new(
                             symbol(if playing { '\u{e769}' } else { '\u{e768}' }, 19.)
                                 .color(shade(DARK)),
@@ -359,30 +361,29 @@ impl Runner {
                         .corner_radius(8)
                         .fill(shade(LILAC)),
                     );
-                    r.widget_info(|| {
-                        WidgetInfo::labeled(WidgetType::Button, t.is_some(), "Play or pause")
-                    });
-                    if r.on_hover_text("Play / pause   Ctrl+Space").clicked() {
-                        if playing { self.stop() } else { self.play() }
+                    r.widget_info(|| WidgetInfo::labeled(WidgetType::Button, can_listen, label));
+                    if r.on_hover_text(format!("{label}   Ctrl+Space")).clicked() {
+                        self.toggle_playback();
                     }
                     if tool(ui, '\u{e893}', "Forward 5 seconds", false) {
                         self.seek_by(5.)
                     }
                     if tool(ui, '\u{e71a}', "Stop and rewind", false) {
-                        self.stop();
+                        self.stop_all();
                         self.pos = 0.;
-                        self.d.monitor = None;
-                        self.d.chunks = None;
-                        *self.w.control.stream.lock().unwrap() = None
                     }
                     ui.add_space(6.);
-                    ui.label(
-                        RichText::new(timecode(self.pos))
-                            .monospace()
-                            .size(19.)
-                            .color(shade(LILAC)),
-                    );
-                    ui.label(sub(format!("/  {}", clock(seconds))));
+                    if let Some(live) = &self.d.monitor {
+                        ui.label(title(live.label(), 16.));
+                    } else {
+                        ui.label(
+                            RichText::new(timecode(self.pos))
+                                .monospace()
+                                .size(19.)
+                                .color(shade(LILAC)),
+                        );
+                        ui.label(sub(format!("/  {}", clock(seconds))));
+                    }
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if action_icon(
                             ui,
@@ -468,6 +469,8 @@ impl Runner {
                     self.timeline.script = true;
                     self.scroll_to = true
                 }
+                ui.separator();
+                self.live_toggle(ui);
                 if self.preview {
                     if self.w.full.is_some() && ui.link("Full track").clicked() {
                         self.stop();
@@ -478,11 +481,12 @@ impl Runner {
                     } else {
                         ui.label(sub("Preview"));
                     }
-                } else if self
-                    .w
-                    .full
-                    .as_ref()
-                    .is_none_or(|t| !self.p.speech_eq(&t.project))
+                } else if w >= 1000.
+                    && self
+                        .w
+                        .full
+                        .as_ref()
+                        .is_none_or(|t| !self.p.speech_eq(&t.project))
                 {
                     ui.label(sub("Estimated timing"));
                 }
