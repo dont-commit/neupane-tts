@@ -1,6 +1,6 @@
 # Neupane TTS 1.5 verification
 
-Windows x64 release candidate. See the [native audit](AUDIT.md) and [remaining release checks](ROADMAP.md). The UI preview uses a separate feature build. The distributed EXE omits its input and screenshot hooks.
+Windows x64 release candidate. See the [native audit](AUDIT.md) and [remaining release checks](ROADMAP.md). The UI preview uses a separate feature build. The release EXE omits its input and screenshot hooks.
 
 | Coverage | Local result |
 |---|---|
@@ -12,5 +12,7 @@ Windows x64 release candidate. See the [native audit](AUDIT.md) and [remaining r
 | Speech | All 54 Kokoro voices, FP32, FP16, INT8, Pocket Alba, nine language settings and weighted mixing passed. GPU-requested rendering and INT8 CPU fallback passed. A GPU request alone does not prove hardware acceleration. |
 | Production | Independently decoded all 18 combinations of WAV, FLAC and MP3 at three sample rates and two channel counts. WAV and FLAC matched sample for sample. Checked MP3 bitrates and four loudness presets. The long run assembled 838 cached blocks into 1,801.4 seconds. This measures cache reuse. |
 | Packaging and automation | Isolated installer, shortcut, executable hash, portable INT8 rendering with one voice, missing runtime and invalid output path passed. Tested batch collisions, CLI validation, stereo WAV, VTT, word timings, loopback authentication, origin rejection, health and WAV/MP3 responses. |
+
+An isolated forced exit left the saved script intact. Reopening showed the recovery prompt and a clean exit retained the original draft byte for byte. These checks do not cover hardware removal or power failure.
 
 For reproduction, use [the Windows build checks](BUILD.md#verification).

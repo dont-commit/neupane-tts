@@ -19,7 +19,7 @@ g2p-espeak = ["misaki-rs/espeak"]
 # Marker for minimal Misaki-only builds (no bundled eSpeak); combine with --no-default-features.
 misaki-lean = []
 
-[dependencies]
+[target.'cfg(windows)'.dependencies]
 ebur128 = "0.1.10"
 serde = { version="1", features=["derive"] }
 sha2 = "0.10"
@@ -32,6 +32,8 @@ eframe = {version="0.31.1",default-features=false,features=["default_fonts","glo
 rfd = "0.15"
 serde_json = "1"
 rodio = {version="0.20",default-features=false}
+
+[dependencies]
 bincode = "2.0"
 cmudict-fast = "0.8.0"
 fancy-regex = "0.14"

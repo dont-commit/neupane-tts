@@ -4,10 +4,10 @@
 
 ## Public repository preparation
 
-- [ ] Publish an independent, reviewed source tree. Exclude local history, build output, machine details, diagnostics and private data.
+- [x] Publish an independent, reviewed source tree. Exclude local history, build output, machine details, diagnostics and private data.
 - [x] Credit pguso/kokoro and document creator workflows and licensing.
 - [ ] Verify a clean Windows MSVC build, library tests and desktop checks on hosted runners.
-- [ ] Check repository visibility, privacy, documentation links and public checkout.
+- [x] Check repository visibility, privacy, documentation links and public checkout.
 
 ## V1.5 · Setup and release audit
 
@@ -60,11 +60,11 @@
 
 ## Public release checklist carried forward from V1
 
-- [ ] R01 **Partial** — Run the clean MSVC build and hosted Windows CI. The workflow exists. Local testing used Rust GNU. Check the library jobs too.
+- [ ] R01 **Partial** — Run the clean MSVC build and hosted Windows CI. The [hosted workflow](https://github.com/dont-commit/neupane-tts/actions) exercises MSVC and the library on three platforms. Restricted native editor dependencies to Windows after the Linux library job pulled in a windowing backend.
 - [ ] R02 **Partial** — The V1.5 portable build rendered offline. The isolated installer passed shortcut creation, executable hash matching and automation checks. Test normal installer launch, Start menu shortcut, portable ZIP, update and removal on a clean second Windows machine. The isolated installer test skipped automatic launch.
 - [ ] R03 Run a clean first download, interrupt and repair it, then launch offline. Check missing runtime, low disk space and unwritable paths. Completed a clean network install of the FP32 model, all 54 voices, Pocket English, Alba, audio.cpp and the language pack. Cancelled the FP32 transfer from first launch and closed the app mid-download from Engine. Neither left partial files. Retried and repaired an individual voice. Missing runtime and unavailable output paths returned useful errors. Disk exhaustion remains untested.
-- [ ] R04 **Partial** — Test long scripts, repeated project switching, forced exit, stale previews, unusual imports and batch filename collisions. Confirm original files survive. Project replacement is now guarded while a worker is active and history rejects truncated WAV files. Long assembly and preflight collision checks passed. Forced-close coverage remains manual.
-- [ ] R05 Verify native file pickers, scaling at 100/125/150/200%, keyboard navigation, sleep and resume, audio device changes and playback with no device. Reviewed native layouts from 940×610 through 1280×690. Physical display and audio changes remain manual.
+- [ ] R04 **Partial** — Test long scripts, repeated project switching, forced exit, stale previews, unusual imports and batch filename collisions. Confirm original files survive. Project replacement is now guarded while a worker is active and history rejects truncated WAV files. Long assembly and preflight collision checks passed. An isolated abrupt exit preserved the draft, showed the recovery prompt on restart and retained the original script after a clean exit.
+- [ ] R05 Verify native file pickers, scaling at 100/125/150/200%, keyboard navigation, sleep and resume, audio device changes and playback with no device. Checked native layouts at minimum width and in larger preview windows with requested 125%, 150% and 200% app zoom. Physical display and audio changes remain manual.
 - [ ] R06 Compare CPU and DirectML cold and warm starts, memory, real-time factor and audio quality on additional hardware. Publish measured requirements and troubleshooting steps. Record only hardware-independent validation in the public report. See TESTING.md.
 - [x] R07 Review source licenses and attribution. See [licensing](LICENSING.md). Check the exact artifacts separately before distributing a binary release.
 - [x] R08 Prepare a public repository with upstream attribution, contribution guide, issue templates, security reporting instructions and a link to this roadmap.
