@@ -1,12 +1,12 @@
 # Neupane TTS roadmap and feature tracker
 
-**Current milestone** — V1.5 Windows release candidate. [Audit](AUDIT.md) and [verification results](TESTING.md) are available. Keep device, signing and public release checks separate from the software build.
+**Current milestone** — The [source repository](https://github.com/dont-commit/neupane-tts) is public. The V1.5 Windows package is a release candidate. [Audit](AUDIT.md) and [verification results](TESTING.md) are available. Keep device, signing and public release checks separate from the software build.
 
 ## Public repository preparation
 
 - [x] Publish an independent, reviewed source tree. Exclude local history, build output, machine details, diagnostics and private data.
 - [x] Credit pguso/kokoro and document creator workflows and licensing.
-- [ ] Verify a clean Windows MSVC build, library tests and desktop checks on hosted runners.
+- [x] Verify a clean Windows MSVC build, library tests and desktop checks on hosted Windows runners. See [the workflow](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683).
 - [x] Check repository visibility, privacy, documentation links and public checkout.
 
 ## V1.5 · Setup and release audit
@@ -39,7 +39,7 @@
 
 **Local V1.3 verification** — All nine installed desktop checks and 40 library tests passed. Verified all four speech models, optional helper installation, endpoint responses, estimate limits, portable data, native layouts and all 18 audio export combinations. Built the unsigned setup, portable and source archives in `dist/V1.3`. Public distribution is pending.
 
-**Next, verify the V1.5 candidate on a clean Windows machine.** Use R01–R12 for public release readiness. The creator workflow below is the regression checklist for future builds.
+**Next, complete physical-device and accessibility testing before recommending the Windows binaries for general use.** Use R01–R12 for public release readiness. The creator workflow below is the regression checklist for future builds.
 
 | Order | Milestone | Work | Acceptance test |
 | --- | --- | --- | --- |
@@ -60,9 +60,9 @@
 
 ## Public release checklist carried forward from V1
 
-- [ ] R01 **Partial** — Run the clean MSVC build and hosted Windows CI. The [hosted workflow](https://github.com/dont-commit/neupane-tts/actions) exercises MSVC and the library on three platforms. Fixed Windows dependency isolation. Test built-in English pronunciation independently of optional system eSpeak.
-- [ ] R02 **Partial** — The V1.5 portable build rendered offline. The isolated installer passed a clean install, in-place update, user data retention, shortcut creation, executable hash matching and automation checks. Test normal installer launch, Start menu shortcut, portable ZIP, update and removal on a clean second Windows machine. The isolated installer test skipped automatic launch.
-- [ ] R03 Run a clean first download, interrupt and repair it, then launch offline. Check missing runtime, low disk space and unwritable paths. Completed a clean network install of the FP32 model, all 54 voices, Pocket English, Alba, audio.cpp and the language pack. Cancelled the FP32 transfer from first launch and closed the app mid-download from Engine. Neither left partial files. Retried and repaired an individual voice. Missing runtime and unavailable output paths returned useful errors. Disk exhaustion remains untested.
+- [x] R01 Build and test the Windows application with MSVC. The [hosted Windows job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705731) passed setup, imports, downloads, CPU speech, exports, automation, packaging and installation. Windows and Ubuntu library checks passed. See the [macOS library job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705634) for its independent result.
+- [ ] R02 **Partial** — The V1.5 portable build rendered offline with one voice and INT8. The hosted runner also exercised the installer. The isolated installer passed a clean install, in-place update, user data retention, shortcut creation, executable hash matching and automation checks. Test normal installer launch, Start menu shortcut, portable ZIP, update and removal on a clean second Windows machine. The isolated installer test skipped automatic launch.
+- [ ] R03 Run a clean first download, interrupt and repair it, then launch offline. Check missing runtime, low disk space and unwritable paths. Completed a clean network install of the FP32 model, all 54 voices, Pocket English, Alba, audio.cpp and the language pack. Cancelled the FP32 transfer from first launch and closed the app mid-download from Engine. Neither left partial files. Retried and repaired an individual voice. Missing runtime and unavailable output paths returned useful errors. An existing file and a blocked destination stayed intact. Disk exhaustion remains untested.
 - [x] R04 Tested long scripts, repeated project switching, forced exit, stale previews, unusual imports and batch filename collisions. Confirm original files survive. Project replacement is now guarded while a worker is active and history rejects truncated WAV files. Long assembly and preflight collision checks passed. An isolated abrupt exit preserved the draft, showed the recovery prompt on restart and retained the original script after a clean exit. Four switches left the original projects intact. Copied files use their modification time when a generated timestamp is absent.
 - [ ] R05 Verify native file pickers, scaling at 100/125/150/200%, keyboard navigation, sleep and resume, audio device changes and playback with no device. Checked native layouts at minimum width and in larger preview windows with requested 125%, 150% and 200% app zoom. Physical display and audio changes remain manual.
 - [ ] R06 Compare CPU and DirectML cold and warm starts, memory, real-time factor and audio quality on additional hardware. Publish measured requirements and troubleshooting steps. Record only hardware-independent validation in the public report. See TESTING.md.
@@ -71,7 +71,7 @@
 - [x] R09 **Automation implemented** — Automate tagged builds, artifact upload, source ZIP and checksum verification. Tag workflow added. Hosted execution is tracked under R01.
 - [x] R10 Decide signing policy. Sign and verify the installer and executables if credentials are available, or disclose unsigned status and Windows warnings. The local build is unsigned. See RUNNER.md for verification and warning guidance.
 - [x] R11 Link the GitHub Releases page, creator workflow, Windows prerequisites, screenshots, voice samples and a two-speaker example. Uploading binary releases is a separate step.
-- [ ] R12 After approval, publish the tested release, verify public downloads, check current r/texttospeech posting rules and share a short demo. Show setup, blending, multi-speaker editing, one-line regeneration and subtitle export.
+- [ ] R12 The source repository is public. After separate release approval, publish the tested binaries and verify downloads. Community promotion requires its own review and approval. Show setup, blending, multi-speaker editing, one-line regeneration and subtitle export.
 
 ## V1.1 creator workflow (22/22 implemented)
 
