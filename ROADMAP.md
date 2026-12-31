@@ -1,6 +1,6 @@
 # Neupane TTS roadmap and feature tracker
 
-**Current milestone** — The [source repository](https://github.com/dont-commit/neupane-tts) is public. The V1.5 Windows package is a release candidate. [Audit](AUDIT.md) and [verification results](TESTING.md) are available. Keep device, signing and public release checks separate from the software build.
+**Current milestone** — The [source repository](https://github.com/dont-commit/neupane-tts) is public. The [Windows x64 release candidate](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.1) is available for testing. [Audit](AUDIT.md) and [verification results](TESTING.md) are available. Keep device, signing and public release checks separate from the software build.
 
 ## Public repository preparation
 
@@ -66,12 +66,12 @@
 - [x] R04 Tested long scripts, repeated project switching, forced exit, stale previews, unusual imports and batch filename collisions. Confirm original files survive. Project replacement is now guarded while a worker is active and history rejects truncated WAV files. Long assembly and preflight collision checks passed. An isolated abrupt exit preserved the draft, showed the recovery prompt on restart and retained the original script after a clean exit. Four switches left the original projects intact. Copied files use their modification time when a generated timestamp is absent.
 - [ ] R05 Verify native file pickers, scaling at 100/125/150/200%, keyboard navigation, sleep and resume, audio device changes and playback with no device. Checked native layouts at minimum width and in larger preview windows with requested 125%, 150% and 200% app zoom. Physical display and audio changes remain manual.
 - [ ] R06 Compare CPU and DirectML cold and warm starts, memory, real-time factor and audio quality on additional hardware. Publish measured requirements and troubleshooting steps. Record only hardware-independent validation in the public report. See TESTING.md.
-- [x] R07 Review source licenses and attribution. See [licensing](LICENSING.md). Check the exact artifacts separately before distributing a binary release.
+- [x] R07 Review source licenses and attribution. See [licensing](LICENSING.md). Checked the notices and source files in the RC 1 package. Repeat for each release.
 - [x] R08 Prepare a public repository with upstream attribution, contribution guide, issue templates, security reporting instructions and a link to this roadmap.
 - [x] R09 **Automation implemented** — Automate tagged builds, artifact upload, source ZIP and checksum verification. Tag workflow added. Hosted execution is tracked under R01.
-- [x] R10 Decide signing policy. Sign and verify the installer and executables if credentials are available, or disclose unsigned status and Windows warnings. The local build is unsigned. See RUNNER.md for verification and warning guidance.
-- [x] R11 Link the GitHub Releases page, creator workflow, Windows prerequisites, screenshots, voice samples and a two-speaker example. Uploading binary releases is a separate step.
-- [ ] R12 The source repository is public. After separate release approval, publish the tested binaries and verify downloads. Community promotion requires its own review and approval. Show setup, blending, multi-speaker editing, one-line regeneration and subtitle export.
+- [x] R10 Decide signing policy. Sign and verify the installer and executables if credentials are available, or disclose unsigned status and Windows warnings. RC 1 is unsigned. See RUNNER.md for verification and warning guidance.
+- [x] R11 Link the GitHub Releases page, creator workflow, Windows prerequisites, screenshots, voice samples and a two-speaker example. The README includes direct installer and portable ZIP buttons, checksums and source.
+- [ ] R12 **Partial** — Published RC 1 as an unsigned preview and verified all four downloads without signing in. Complete the remaining device and accessibility checks before a stable release. Community promotion requires its own review and approval. Show setup, blending, multi-speaker editing, one-line regeneration and subtitle export.
 
 ## V1.1 creator workflow (22/22 implemented)
 
@@ -172,7 +172,7 @@
 - [x] P07 Polish onboarding, empty states, vector icons, Explorer icon, subtle transitions and reduced-motion behavior.
 - [x] P08 Make errors actionable with inline recovery options and copyable diagnostics. Avoid including scripts in diagnostic bundles.
 
-### V1.2 verification still needed before distribution
+### V1.2 verification still needed before stable release
 
 - [ ] V12a Transfer a .kokoro archive to a second Windows computer, restore it and listen to approved takes there. The local test used an isolated directory with independent audio files.
 - [ ] V12b Verify actual speech and navigation with Narrator or NVDA. The Windows UI Automation tree and contrast checks passed locally.

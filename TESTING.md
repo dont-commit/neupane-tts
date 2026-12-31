@@ -19,6 +19,14 @@ An isolated forced exit left the saved script intact. Reopening showed the recov
 
 The [Windows MSVC job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705731) built the native app from a clean checkout. Document import, model downloads, repair, generation, export, CLI, local API, packaging and isolated installation passed. The library passed on Windows and Ubuntu. The Ubuntu job also checked system eSpeak and the bundled pronunciation feature. The [macOS library job](https://github.com/dont-commit/neupane-tts/actions/runs/52906574683/job/163793705634) is separate from Windows packaging. Only Windows is a desktop target.
 
+## Windows x64 preview
+
+The [tagged MSVC build](https://github.com/dont-commit/neupane-tts/actions/runs/52909896679/job/163804545813) produced the [1.5.0 RC 1 downloads](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.1). The binaries are unsigned.
+
+- Checked the three packaged files against SHA256SUMS.txt. Compared every file in the source ZIP with its Git blob at the tag. Verified the portable ZIP contains the expected executables, license notices and rebuild sources.
+- Tested a clean install and an update in an isolated profile, including shortcut creation, executable matching, editor checks and data retention. Rendered speech using Kokoro FP32 and Pocket TTS from the extracted ZIP.
+- Downloaded the installer, portable ZIP, source ZIP and checksum file without signing in. All four SHA-256 hashes matched both the build artifacts and GitHub’s asset digests.
+
 ## Public checkout and distribution
 
 A fresh anonymous clone reproduced the expected Git commit. All tracked files passed the source inventory check. The checked-in images show only the application and demonstration text. The example audio uses generated speech and canonical PCM WAV headers with no extra metadata. Local binaries, build logs, profiles, workspace paths and developer Git history are excluded.

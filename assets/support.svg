@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="211" height="44" viewBox="0 0 211 44" role="img" aria-label="Donate $3 on Patreon">
+  <rect x=".5" y=".5" width="210" height="43" rx="8" fill="#ffe9e4" stroke="#ecaa9c"/>
+  <path d="M24 31 16 23C9 16 19 9 24 16 29 9 39 16 32 23Z" fill="#bf412b"/>
+  <text x="44" y="27.5" fill="#762715" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="15">Donate $3 on Patreon</text>
+</svg>

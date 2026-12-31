@@ -4,7 +4,14 @@
 
 Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine is installed, you can keep working offline without an account.
 
-**A big thank-you to [pguso/kokoro](https://github.com/pguso/kokoro)**, the original Rust project that made this editor possible. Neupane TTS builds on its speech engine and adds a production workflow for video creators, podcasters and audiobook narrators.
+<p>
+  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Setup.exe"><img src="assets/download-installer.svg" width="223" height="46" alt="Download Windows installer"></a>
+  <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Windows-x64.zip"><img src="assets/download-portable.svg" width="205" height="46" alt="Download portable ZIP"></a>
+</p>
+
+**Windows x64 · 1.5.0 RC 1** · [Release notes](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.1) · [Checksums](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/SHA256SUMS.txt) · [Source ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Source.zip)
+
+This preview is unsigned. Windows may show an unknown publisher warning. Verify the download against the SHA-256 checksums before running it.
 
 ![Neupane TTS in dark mode with narration clips, a waveform and captions](assets/timeline-dark.png)
 
@@ -12,9 +19,7 @@ Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine 
 
 ## Get started
 
-**Source preview** · [Build on Windows](#build-on-windows) or check [GitHub Releases](https://github.com/dont-commit/neupane-tts/releases) for published packages. The instructions below cover both source builds and packaged versions.
-
-1. Open `app/NeupaneTTS.exe` after building. For a packaged version, run `NeupaneTTS-Setup.exe` or extract the entire Windows x64 ZIP and open `NeupaneTTS.exe`. Keep the DLLs and helpers together. These builds are unsigned. Check the package against `SHA256SUMS.txt` before running it.
+1. Run the [Windows installer](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Setup.exe), or extract the entire [portable ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.1/NeupaneTTS-Windows-x64.zip) and open `NeupaneTTS.exe`. Keep the DLLs and helpers together.
 2. Click **Download Kokoro** or **Download Pocket TTS**. The app fetches and verifies the files and opens your editor. If an engine is already available, choose **Use**. You can also open the editor offline.
 3. Paste your script, choose a voice under **Clip settings**, then select **Generate all** or press **Ctrl+Enter**. Play the result and export your audio.
 
@@ -34,6 +39,14 @@ Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine 
 - **Keep the good takes.** Audition variations, lock approved lines and regenerate edits. The timeline shows waveform peaks, voice lanes and captions. Switch to Script view for longer edits.
 - **Deliver to your editor.** Apply loudness presets for YouTube, Shorts, podcasts or audiobooks. Export WAV, FLAC or MP3, individual clips, chapters and SRT, WebVTT or JSON captions. Review estimated word timings before publishing.
 - **Work in batches.** Process folders in a batch or use the [CLI and optional localhost API](RUNNER.md#automation). Windows controls light and dark mode by default.
+
+## Support Neupane TTS
+
+If Neupane TTS helped you finish a voiceover, please consider a **one-time $3 donation**. It’s optional and comes with **no exclusive benefits**. Everyone gets the same features for free.
+
+<a href="https://www.patreon.com/cw/neupane"><img src="assets/support.svg" width="211" height="44" alt="Donate $3 on Patreon"></a>
+
+Choose **small support** on [Patreon](https://www.patreon.com/cw/neupane) for the one-time payment.
 
 ## Build on Windows
 
@@ -56,4 +69,6 @@ Pocket runs a separate local helper and passes text through its command line. Ot
 
 ## Credits and licensing
 
-Based on [pguso/kokoro](https://github.com/pguso/kokoro). See the [license review](LICENSING.md), [Apache 2.0 license](LICENSE) and [third-party notices](NOTICE). Models and optional runtimes download separately. Review the terms for [Kokoro ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts), the [GGUF conversion and Alba](https://huggingface.co/audio-cpp/audio.cpp-gguf), [audio.cpp](https://github.com/0xShug0/audio.cpp) and [eSpeak NG](https://github.com/espeak-ng/espeak-ng) before redistribution.
+**A big thank-you to [pguso/kokoro](https://github.com/pguso/kokoro)**, the original Rust project that made this editor possible. Neupane TTS builds on its speech engine and adds a production workflow for video creators, podcasters and audiobook narrators.
+
+See the [license review](LICENSING.md), [Apache 2.0 license](LICENSE) and [third-party notices](NOTICE). Models and optional runtimes download separately. Review the terms for [Kokoro ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX), [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts), the [GGUF conversion and Alba](https://huggingface.co/audio-cpp/audio.cpp-gguf), [audio.cpp](https://github.com/0xShug0/audio.cpp) and [eSpeak NG](https://github.com/espeak-ng/espeak-ng) before redistribution.
