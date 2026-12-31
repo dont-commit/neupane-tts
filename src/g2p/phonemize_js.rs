@@ -1,3 +1,4 @@
+// Modified for Neupane TTS to preserve punctuation from the original script.
 //! Kokoro.js [`phonemize`](https://github.com/hexgrad/kokoro/blob/main/kokoro-js/src/phonemize.js) parity:
 //! normalize → punctuation split → **segment IPA** (same order as upstream priority):
 //! 0. If any whitespace-separated token has a [`super::lexicon`] / embedded OOV hit, phonemize
@@ -385,7 +386,9 @@ pub fn phonemize_like_kokoro_js(
             ps.push_str(&sec.text);
         } else if !sec.text.is_empty() {
             let phones = phonemize_text_segment(&sec.text, british);
-            ps.push_str(&phones);
+            // The tokenizer already separated every punctuation mark.
+            // Some backends append a period to an unknown word.
+            ps.extend(phones.chars().filter(|&ch| ch != '.'));
         }
     }
 

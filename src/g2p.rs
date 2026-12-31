@@ -997,13 +997,18 @@ mod tests {
             "should not letter-spell L'Actrice: {p:?}"
         );
         assert!(
-            p.contains("kˈɜː") && p.contains("mˈɜː"),
+            // The embedded fallback splits Cur-mer. The bundled engine can
+            // pronounce the same name as one word with a rhotic ending.
+            (p.contains("kˈɜː") && p.contains("mˈɜː"))
+                || (cfg!(feature = "g2p-espeak") && p.contains("kˈɜmɚ")),
             "Curmer should recover Cur-mer-style phones: {p:?}"
         );
         assert!(
-            p.contains("ˈækt ɹˈaɪs") || p.contains("ˌɛl ˈækt"),
+            p.contains("ˈækt ɹˈaɪs") || p.contains("ˌɛl ˈækt")
+                || (cfg!(feature = "g2p-espeak") && p.contains("ˈɛlˈæktɹɪs")),
             "L'Actrice should use el + Act-rice heuristic: {p:?}"
         );
+        assert_eq!(p.matches('.').count(), 1, "unexpected punctuation: {p:?}");
         Ok(())
     }
 

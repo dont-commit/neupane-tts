@@ -93,6 +93,32 @@ fn icon() -> IconData {
         rgba: include_bytes!("../../../assets/water.rgba").to_vec(),
     }
 }
+fn project_label(key: &str) -> (Option<u128>, &str) {
+    if let Some((prefix, name)) = key.split_once(" - ")
+        && prefix.len() >= 18
+        && let Ok(ns) = prefix.parse()
+    {
+        return (Some(ns), name);
+    }
+    (None, key)
+}
+
+fn project_age(file: &Path, time: Option<u128>) -> String {
+    let age = match time {
+        Some(ns) => super::data::stamp().saturating_sub(ns) / 1_000_000_000,
+        None => match file.metadata().and_then(|m| m.modified()) {
+            Ok(t) => u128::from(t.elapsed().unwrap_or_default().as_secs()),
+            Err(_) => return String::new(),
+        },
+    };
+    match age {
+        0..=59 => "Just now".into(),
+        60..=3599 => format!("{} min ago", age / 60),
+        3600..=86399 => format!("{} h ago", age / 3600),
+        _ => format!("{} d ago", age / 86400),
+    }
+}
+
 fn paths(folder: &str) -> Vec<PathBuf> {
     let mut files: Vec<_> = fs::read_dir(data_dir().join(folder))
         .into_iter()
@@ -1617,14 +1643,8 @@ impl Runner {
                     }));
                 }
                 let display = |path: &PathBuf| {
-                    path.file_stem()
-                        .unwrap()
-                        .to_string_lossy()
-                        .split_once(" - ")
-                        .map_or_else(
-                            || path.file_stem().unwrap().to_string_lossy().to_string(),
-                            |p| p.1.into(),
-                        )
+                    let key = path.file_stem().unwrap_or_default().to_string_lossy();
+                    project_label(&key).1.to_string()
                 };
                 let mut files = list
                     .iter()
@@ -1670,19 +1690,8 @@ impl Runner {
                                     }
                                 }
                                 let key = file.file_stem().unwrap().to_string_lossy();
-                                let (stamp, name) = key.split_once(" - ").unwrap_or(("0", &key));
-                                let age = super::data::stamp()
-                                    .saturating_sub(stamp.parse().unwrap_or(0))
-                                    / 1_000_000_000;
-                                let when = if age < 60 {
-                                    "Just now".into()
-                                } else if age < 3600 {
-                                    format!("{} min ago", age / 60)
-                                } else if age < 86400 {
-                                    format!("{} h ago", age / 3600)
-                                } else {
-                                    format!("{} d ago", age / 86400)
-                                };
+                                let (time, name) = project_label(&key);
+                                let when = project_age(file, time);
                                 ui.allocate_ui_with_layout(
                                     vec2(ui.available_width() - 280., 32.),
                                     Layout::left_to_right(Align::Center),
@@ -2084,6 +2093,17 @@ pub(super) fn check_editor() -> Res<()> {
     assert!(!editor.try_replace(different.clone()));
     assert_ne!(editor.p, different);
     editor.busy = false;
+    assert_eq!(project_label("Part 1 - A"), (None, "Part 1 - A"));
+    assert_eq!(project_label("1700000000000000000 - Episode").1, "Episode");
+    let imported = data_dir().join("foreign-label-test.txt");
+    fs::write(&imported, "test")?;
+    assert_eq!(project_age(&imported, None), "Just now");
+    for _ in 0..3 {
+        editor.preview = true;
+        editor.selection = "previous take".into();
+        assert!(editor.try_replace(Project::default()));
+        assert!(!editor.preview && editor.selection.is_empty() && editor.take.is_none());
+    }
     editor.pos = 9.;
     editor.preview = true;
     editor.replace(Project::default());
