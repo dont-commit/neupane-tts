@@ -536,16 +536,21 @@ impl KokoroTts {
 
 impl KokoroTts {
     /// Open one explicitly selected backend. Never silently label CPU output as GPU.
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     pub async fn runner(
         model: &Path,
         directory: &Path,
         gpu: bool,
         threads: usize,
     ) -> Result<Self, String> {
+        #[cfg(windows)]
         use ort::ep::DirectML;
         let mut builder = Session::builder().map_err(|e| e.to_string())?;
         if gpu {
+            #[cfg(not(windows))]
+            return Err("DirectML requires Windows".into());
+            #[cfg(windows)]
+            {
             builder = builder
                 .with_memory_pattern(false)
                 .map_err(|e| e.to_string())?
@@ -553,6 +558,7 @@ impl KokoroTts {
                 .map_err(|e| e.to_string())?
                 .with_execution_providers([DirectML::default().build().error_on_failure()])
                 .map_err(|e| e.to_string())?;
+            }
         } else if threads > 0 {
             builder = builder
                 .with_intra_threads(threads.max(2))

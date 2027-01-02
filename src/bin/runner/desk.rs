@@ -214,10 +214,11 @@ fn result_msg(r: Res<()>) -> (String, bool) {
 }
 fn diagnostics(ready: bool, gpu: bool, threads: usize) -> String {
     format!(
-        "Neupane TTS 1.5.0 RC 2\nLast synthesis = {}\n{}\n{}\nWindows x64\nEngine available = {ready}\nDirectML = {gpu}\nThreads = {threads}\nOutput device detected = {}",
+        "Neupane TTS 1.5.0 RC 2\nLast synthesis = {}\n{}\n{}\n{}\nEngine available = {ready}\nDirectML = {gpu}\nThreads = {threads}\nOutput device detected = {}",
         BACKEND.lock().unwrap().clone(),
         monitor(),
         fs::read_to_string(data_dir().join("Benchmark.txt")).unwrap_or_default(),
+        if cfg!(windows) { "Windows x64" } else { "macOS" },
         rodio::cpal::traits::HostTrait::default_output_device(&rodio::cpal::default_host())
             .is_some()
     )
@@ -948,6 +949,15 @@ impl Runner {
         });
     }
 }
+#[cfg(target_os = "macos")]
+fn notify_batch() {
+    std::thread::spawn(|| {
+        let _ = command("/usr/bin/osascript")
+            .args(["-e", r#"display notification "Batch finished. Open Batch to review results." with title "Neupane TTS""#])
+            .status();
+    });
+}
+#[cfg(windows)]
 fn notify_batch() {
     std::thread::spawn(|| {
         use std::os::windows::process::CommandExt;
@@ -1016,6 +1026,12 @@ impl Runner {
         self.d.diagnose &= open;
     }
 }
+#[cfg(target_os = "macos")]
+fn restore_window(v: ViewportBuilder, _: f32, _: f32, w: f32, h: f32) -> ViewportBuilder {
+    // Let macOS choose a visible display after docking or disconnecting a screen.
+    v.with_inner_size([w.clamp(940., 1440.), h.clamp(610., 900.)])
+}
+#[cfg(windows)]
 fn restore_window(mut v: ViewportBuilder, x: f32, y: f32, w: f32, h: f32) -> ViewportBuilder {
     #[link(name = "user32")]
     unsafe extern "system" {

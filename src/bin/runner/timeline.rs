@@ -58,8 +58,44 @@ fn pause_hint(ui: &mut Ui) {
         "Adds silence after this clip, before the next spoken clip. For example, 0.6 s leaves a short breath. Set it to 0 for no added gap. It has no effect after the final clip.",
     )
 }
+// Windows uses Segoe MDL2. The Mac bundle includes Material Icons.
+fn glyph(code: char) -> char {
+    #[cfg(windows)]
+    return code;
+    #[cfg(target_os = "macos")]
+    match code {
+        '\u{e720}' => '\u{e029}',
+        '\u{e77b}' => '\u{e7fd}',
+        '\u{e892}' => '\u{e045}',
+        '\u{e893}' => '\u{e044}',
+        '\u{e768}' => '\u{e037}',
+        '\u{e769}' => '\u{e034}',
+        '\u{e71a}' => '\u{e047}',
+        '\u{e896}' => '\u{e2c4}',
+        '\u{e710}' => '\u{e145}',
+        '\u{e8c6}' => '\u{e14e}',
+        '\u{e718}' => '\u{f10d}',
+        '\u{e7a7}' => '\u{e166}',
+        '\u{e7a6}' => '\u{e15a}',
+        '\u{e74e}' => '\u{e161}',
+        '\u{e8a3}' => '\u{ea10}',
+        '\u{e8a4}' => '\u{e8ff}',
+        '\u{e71f}' => '\u{e900}',
+        '\u{e8d2}' => '\u{e8e2}',
+        '\u{e76b}' => '\u{e5cb}',
+        '\u{e76c}' => '\u{e5cc}',
+        '\u{e72e}' => '\u{e897}',
+        '\u{e785}' => '\u{e898}',
+        '\u{e72c}' => '\u{e5d5}',
+        '\u{e9e9}' => '\u{e429}',
+        '\u{e74f}' => '\u{e04f}',
+        '\u{e767}' => '\u{e050}',
+        '\u{e7b3}' => '\u{e8f4}',
+        _ => code,
+    }
+}
 fn symbol(code: char, size: f32) -> RichText {
-    RichText::new(code).font(FontId::new(size, FontFamily::Name("symbols".into())))
+    RichText::new(glyph(code)).font(FontId::new(size, FontFamily::Name("symbols".into())))
 }
 fn tool(ui: &mut Ui, code: char, label: &str, on: bool) -> bool {
     let r = ui.add_sized(
@@ -129,7 +165,7 @@ impl Runner {
  ui.label(title(info,15.).color(ink));ui.add_space(7.);
  ui.add_sized([ui.available_width(),54.],Label::new(desc).wrap().halign(Align::Min));
  ui.add_space(8.);
- ui.label(sub(if ready{"Ready on this computer"}else if model==0{"Model and voices   ·   354 MB"}else if pocket_files(&pocket_dir()){"CPU helper   ·   43 MB"}else{"Model, Alba and CPU helper   ·   177 MB"}));
+ ui.label(sub(if ready{"Ready on this computer"}else if model==0{"Model and voices   ·   354 MB"}else if pocket_files(&pocket_dir()){if cfg!(windows){"CPU helper   ·   43 MB"}else{"CPU helper   ·   48 MB"}}else if cfg!(windows){"Model, Alba and CPU helper   ·   177 MB"}else{"Model, Alba and CPU helper   ·   182 MB"}));
  ui.add_space(5.);
  let action=if ready{"Use"}else{"Download"};
  if btn(ui,&format!("{action} {name}"),ui.available_width(),true,!self.busy).clicked(){
@@ -1372,7 +1408,7 @@ fn action_icon(
     ui.painter().text(
         pos2(r.left() + 18., r.center().y),
         Align2::CENTER_CENTER,
-        code,
+        glyph(code),
         FontId::new(15., FontFamily::Name("symbols".into())),
         fg,
     );

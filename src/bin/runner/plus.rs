@@ -315,7 +315,7 @@ impl Runner {
  if ready{ui.colored_label(shade(GREEN),"Alba ready");}
  hint(ui,"Pocket TTS · Q8_0","Downloads the English model, Alba and the audio.cpp CPU helper. Existing compatible models are read in place. Repair checks the model and reinstalls the helper.");
  if btn(ui,if ready{"Repair Pocket TTS"}else{"Download Pocket TTS"},193.,!ready,!self.busy).clicked(){self.install(Pack::Pocket)}
- if !ready{ui.label(sub(if pocket_files(&pocket_dir()){"43 MB"}else{"177 MB"}));}
+ if !ready{ui.label(sub(if pocket_files(&pocket_dir()){POCKET_HELPER_SIZE}else{POCKET_SIZE}));}
  if ui.add_enabled(!self.busy,Button::new("Locate model")).clicked()&&let Some(folder)=rfd::FileDialog::new().pick_folder(){
  if !pocket_files(&folder){self.say("Select the English Q8_0 folder containing Alba.",true)}
  else if let Err(e)=store("Pocket.json",&folder){self.say(e.to_string(),true)}else{self.ready=available();self.say("Pocket TTS folder saved",false)}
@@ -342,12 +342,14 @@ impl Runner {
  if ui.add_enabled(!self.busy&&data_dir().join("AssetRoot.json").exists(),Button::new("Use default")).clicked(){
  if let Err(e)=fs::remove_file(data_dir().join("AssetRoot.json")){self.say(e.to_string(),true)}else{self.submit(Task::Reset,None)}
  }
+ #[cfg(windows)] {
  let marker=binary("Portable.mode");let mut enabled=marker.is_file();
  if ui.checkbox(&mut enabled,"Portable data").changed()&&confirm("Switch data folder on next launch? Current projects and models stay where they are."){
  let result=if enabled{fs::write(marker,b"Runner data lives next to the app.")}else{fs::remove_file(marker)};
  if let Err(e)=result{self.say(e.to_string(),true)}else{self.say("Restart Neupane TTS to switch folders",false)}
  }
  hint(ui,"Portable data","After restart, settings, projects, cache and downloads use Data next to the app. Copy any existing projects and models there separately. Choose a writable folder.");
+ }
  });
     }
     fn perf(&mut self, ui: &mut Ui) {

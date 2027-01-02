@@ -25,7 +25,7 @@ impl Runner {
                 self.remember_folder(p)
             }
             if self.w.folder.is_dir() && ui.link("Open folder").clicked() {
-                let _ = std::process::Command::new("explorer.exe")
+                let _ = std::process::Command::new(OPEN_FOLDER)
                     .arg(&self.w.folder)
                     .spawn();
             }

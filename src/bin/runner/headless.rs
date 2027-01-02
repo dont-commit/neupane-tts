@@ -4,10 +4,10 @@ use std::{
     io::{Read, Write},
     net::{TcpListener, TcpStream},
 };
-const HELP:&str="NeupaneTTS.exe render --text TEXT | --input FILE | --project JSON --output OUT.wav
-NeupaneTTS.exe batch --folder DIR --output DIR [--format wav|flac|mp3]
-NeupaneTTS.exe benchmark [--model fp32|fp16|int8|pocket] [--gpu]
-NeupaneTTS.exe serve [--port 8765] [--once]
+const HELP:&str="NeupaneTTS render --text TEXT | --input FILE | --project JSON --output OUT.wav
+NeupaneTTS batch --folder DIR --output DIR [--format wav|flac|mp3]
+NeupaneTTS benchmark [--model fp32|fp16|int8|pocket] [--gpu]
+NeupaneTTS serve [--port 8765] [--once]
 Options: --model MODEL --voice ID --language CODE --speed N --threads N --gpu --force --rate HZ --stereo --kbps N --captions srt|vtt|json --words";
 fn source(
     b: &mut Block,
@@ -70,6 +70,9 @@ pub fn run(cmd: &str) -> Res<()> {
     }
     let get = |k: &str| flags.get(k).map(String::as_str);
     let mut j = new_job();
+    if cfg!(target_os = "macos") && get("--gpu").is_some() {
+        return Err("This Mac build supports CPU inference only.".into());
+    }
     j.config.gpu = get("--gpu").is_some();
     j.config.threads = get("--threads").unwrap_or("4").parse()?;
     if j.config.threads > 256 {

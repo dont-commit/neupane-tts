@@ -1,9 +1,16 @@
 // Optional standalone eSpeak NG bridge. Run once per text chunk, receiving UTF-8 over stdin.
+#[cfg(windows)]
+use std::os::windows::ffi::OsStrExt;
 use std::{
     ffi::{CStr, CString, c_void},
     io::{self, Read},
-    os::windows::ffi::OsStrExt,
 };
+#[cfg(target_os = "macos")]
+unsafe extern "C" {
+    fn dlopen(path: *const i8, flags: i32) -> *mut c_void;
+    fn dlsym(module: *mut c_void, name: *const i8) -> *mut c_void;
+}
+#[cfg(windows)]
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn LoadLibraryW(path: *const u16) -> *mut c_void;
@@ -18,6 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .unwrap()
                 .join("engines/ipa"),
         );
+    #[cfg(windows)]
     let dll: Vec<u16> = dir
         .join("espeak-ng.dll")
         .as_os_str()
@@ -30,11 +38,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     io::stdin().read_to_string(&mut s)?;
     let input = CString::new(s)?;
     unsafe {
+        #[cfg(target_os = "macos")]
+        let m = dlopen(
+            CString::new(
+                dir.join("libespeak-ng.dylib")
+                    .as_os_str()
+                    .as_encoded_bytes(),
+            )?
+            .as_ptr(),
+            2,
+        );
+        #[cfg(windows)]
         let m = LoadLibraryW(dll.as_ptr());
         if m.is_null() {
             return Err(io::Error::last_os_error().into());
         }
         let symbol = |n: &CStr| {
+            #[cfg(target_os = "macos")]
+            let p = dlsym(m, n.as_ptr());
+            #[cfg(windows)]
             let p = GetProcAddress(m, n.as_ptr());
             assert!(!p.is_null());
             p

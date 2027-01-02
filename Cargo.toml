@@ -19,7 +19,7 @@ g2p-espeak = ["misaki-rs/espeak"]
 # Marker for minimal Misaki-only builds (no bundled eSpeak); combine with --no-default-features.
 misaki-lean = []
 
-[target.'cfg(windows)'.dependencies]
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 ebur128 = "0.1.10"
 serde = { version="1", features=["derive"] }
 sha2 = "0.10"

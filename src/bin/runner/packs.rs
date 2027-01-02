@@ -1,7 +1,20 @@
-//! Verified, user-initiated Windows speech downloads.
+//! Verified, user-initiated desktop speech downloads.
 use super::*;
 use sha2::{Digest, Sha256};
-use std::{io::Read, os::windows::process::CommandExt, process::Command};
+use std::io::Read;
+
+pub const POCKET_HELPER_SIZE: &str = if cfg!(windows) { "43 MB" } else { "48 MB" };
+pub const POCKET_SIZE: &str = if cfg!(windows) { "177 MB" } else { "182 MB" };
+pub const POCKET_CLI: &str = if cfg!(windows) {
+    "audiocpp_cli.exe"
+} else {
+    "audiocpp_cli"
+};
+const IPA_LIB: &str = if cfg!(windows) {
+    "espeak-ng.dll"
+} else {
+    "libespeak-ng.dylib"
+};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Pack {
@@ -66,32 +79,34 @@ pub fn fetch(
     let result = (|| -> Res<()> {
         report(format!("Downloading {name}"));
         check_cancel(c)?;
-        let mut child = Command::new(
+        #[cfg(windows)]
+        let curl =
             PathBuf::from(std::env::var_os("SystemRoot").ok_or("Windows folder unavailable")?)
-                .join("System32/curl.exe"),
-        )
-        .creation_flags(0x08000000)
-        .args([
-            "-q",
-            "-fsSL",
-            "--proto",
-            "=https",
-            "--retry",
-            "2",
-            "--connect-timeout",
-            "20",
-            "--speed-limit",
-            "512",
-            "--speed-time",
-            "45",
-            "--max-filesize",
-            &n.to_string(),
-            "-o",
-        ])
-        .arg(&tmp)
-        .arg(url)
-        .spawn()
-        .map_err(|e| format!("Cannot start Windows curl.exe. {e}"))?;
+                .join("System32/curl.exe");
+        #[cfg(target_os = "macos")]
+        let curl = "/usr/bin/curl";
+        let mut child = command(curl)
+            .args([
+                "-q",
+                "-fsSL",
+                "--proto",
+                "=https",
+                "--retry",
+                "2",
+                "--connect-timeout",
+                "20",
+                "--speed-limit",
+                "512",
+                "--speed-time",
+                "45",
+                "--max-filesize",
+                &n.to_string(),
+                "-o",
+            ])
+            .arg(&tmp)
+            .arg(url)
+            .spawn()
+            .map_err(|e| format!("Cannot start curl. {e}"))?;
         loop {
             if c.load(Ordering::Relaxed) {
                 let _ = child.kill();
@@ -130,7 +145,9 @@ pub fn pocket_files(dir: &Path) -> bool {
 }
 fn helper_ok(dir: &Path, id: &str) -> bool {
     let required: &[&str] = if id == "ipa" {
-        &["espeak-ng.dll", "espeak-ng-data/phontab"]
+        &[IPA_LIB, "espeak-ng-data/phontab"]
+    } else if cfg!(target_os = "macos") {
+        &[POCKET_CLI]
     } else {
         &[
             "audiocpp_cli.exe",
@@ -157,6 +174,23 @@ pub fn helper_ready(id: &str) -> bool {
     helper_ok(&runtime(id), id)
 }
 fn helper(id: &str, c: &AtomicBool, report: &impl Fn(String)) -> Res<()> {
+    #[cfg(target_os = "macos")]
+    let (url, n, sha, label) = if id == "ipa" {
+        (
+            "https://files.pythonhosted.org/packages/a8/26/258c0cd43b9bc1043301c5f61767d6a6c3b679df82790c9cb43a3277b865/espeakng_loader-0.2.4-py3-none-macosx_11_0_arm64.whl",
+            9892565,
+            "d27cdca31112226e7299d8562e889d3e38a1e48055c9ee381b45d669072ee59f",
+            "eSpeak NG",
+        )
+    } else {
+        (
+            "https://github.com/0xShug0/audio.cpp/releases/download/v0.9.10-preview/audio-v0.9.10-preview-bin-macos-arm64-metal.tar.gz",
+            47503546,
+            "090b762746f191343b185a98378f4c2c69d916f28d4a0cf5c943a90a6414fc9d",
+            "Pocket CPU helper",
+        )
+    };
+    #[cfg(windows)]
     let (url, n, sha, label) = if id == "ipa" {
         (
             "https://files.pythonhosted.org/packages/9d/ed/a3d872fbad4f3a3f3db0e8c31768ab14e77cd77306de16b8b20b1e1df7ea/espeakng_loader-0.2.4-py3-none-win_amd64.whl",
@@ -173,41 +207,59 @@ fn helper(id: &str, c: &AtomicBool, report: &impl Fn(String)) -> Res<()> {
         )
     };
     let root = data_dir().join("Engines");
-    let zip = root.join(format!("{id}.zip"));
+    let ext = if url.ends_with(".tar.gz") {
+        "tar.gz"
+    } else {
+        "zip"
+    };
+    let zip = root.join(format!("{id}.{ext}"));
     fetch(&zip, url, n, sha, label, c, report)?;
     report(format!("Installing {label}"));
-    let mut archive = zip::ZipArchive::new(fs::File::open(&zip)?)?;
     let stage = root.join(format!("{id}-{}.tmp", uid()));
     fs::create_dir(&stage)?;
     let result = (|| -> Res<()> {
-        for i in 0..archive.len() {
-            check_cancel(c)?;
-            let mut file = archive.by_index(i)?;
-            if file.is_dir() {
-                continue;
+        if ext == "tar.gz" {
+            let status = command("/usr/bin/tar")
+                .arg("-xzf")
+                .arg(&zip)
+                .arg("-C")
+                .arg(&stage)
+                .arg("./audiocpp_cli")
+                .status()?;
+            if !status.success() {
+                return Err("Cannot extract the Pocket TTS helper.".into());
             }
-            let path = file.enclosed_name().ok_or("Invalid helper archive")?;
-            let relative = if id == "ipa" {
-                let Ok(p) = path.strip_prefix("espeakng_loader") else {
+        } else {
+            let mut archive = zip::ZipArchive::new(fs::File::open(&zip)?)?;
+            for i in 0..archive.len() {
+                check_cancel(c)?;
+                let mut file = archive.by_index(i)?;
+                if file.is_dir() {
                     continue;
+                }
+                let path = file.enclosed_name().ok_or("Invalid helper archive")?;
+                let relative = if id == "ipa" {
+                    let Ok(p) = path.strip_prefix("espeakng_loader") else {
+                        continue;
+                    };
+                    if !p.starts_with("espeak-ng-data") && p != Path::new(IPA_LIB) {
+                        continue;
+                    }
+                    p
+                } else {
+                    if path.components().count() != 1
+                        || !(path == Path::new("LICENSE")
+                            || path == Path::new("audiocpp_cli.exe")
+                            || path.extension().is_some_and(|s| s == "dll"))
+                    {
+                        continue;
+                    }
+                    path.as_path()
                 };
-                if !p.starts_with("espeak-ng-data") && p != Path::new("espeak-ng.dll") {
-                    continue;
-                }
-                p
-            } else {
-                if path.components().count() != 1
-                    || !(path == Path::new("LICENSE")
-                        || path == Path::new("audiocpp_cli.exe")
-                        || path.extension().is_some_and(|s| s == "dll"))
-                {
-                    continue;
-                }
-                path.as_path()
-            };
-            let output = stage.join(relative);
-            fs::create_dir_all(output.parent().unwrap())?;
-            std::io::copy(&mut file, &mut fs::File::create(output)?)?;
+                let output = stage.join(relative);
+                fs::create_dir_all(output.parent().unwrap())?;
+                std::io::copy(&mut file, &mut fs::File::create(output)?)?;
+            }
         }
         check_cancel(c)?;
         if !helper_ok(&stage, id) {

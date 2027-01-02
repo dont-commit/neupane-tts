@@ -1,10 +1,5 @@
 use super::*;
-use std::{
-    io::Write,
-    os::windows::process::CommandExt,
-    process::{Command, Stdio},
-    sync::Mutex,
-};
+use std::{io::Write, process::Stdio, sync::Mutex};
 pub const MODELS: [&str; 4] = [
     "Kokoro · FP32",
     "Kokoro · FP16",
@@ -46,7 +41,9 @@ pub static BENCH: Mutex<String> = Mutex::new(String::new());
 pub fn portable() -> bool {
     static VALUE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *VALUE.get_or_init(|| {
-        binary("Portable.mode").is_file() && std::env::var_os("KOKORO_DATA").is_none()
+        cfg!(windows)
+            && binary("Portable.mode").is_file()
+            && std::env::var_os("KOKORO_DATA").is_none()
     })
 }
 pub fn pocket_dir() -> PathBuf {
@@ -86,9 +83,8 @@ fn pocket(text: &str, speed: f32, threads: usize, cancel: &AtomicBool) -> Res<Ve
     let output = data_dir().join(format!("pocket-{}-{}.wav", std::process::id(), uid()));
     let log = output.with_extension("log");
     let result = (|| -> Res<Vec<i16>> {
-        let mut command = Command::new(dir.join("audiocpp_cli.exe"));
+        let mut command = command(dir.join(POCKET_CLI));
         command
-            .creation_flags(0x08000000)
             .current_dir(dir)
             .args([
                 "--task",
@@ -175,14 +171,16 @@ pub fn phonemes(text: &str, lang: &str) -> Res<String> {
     if lang == "ja" && text.chars().any(|c| ('\u{3400}'..='\u{9fff}').contains(&c)) {
         return Err("Use kana for Japanese readings. Kanji needs a reading dictionary.".into());
     }
-    let mut child = Command::new(binary("runner-ipa.exe"))
-        .env("NEUPANE_IPA_DIR", runtime("ipa"))
-        .creation_flags(0x08000000)
-        .arg(lang)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
+    let mut child = command(binary(&format!(
+        "runner-ipa{}",
+        std::env::consts::EXE_SUFFIX
+    )))
+    .env("NEUPANE_IPA_DIR", runtime("ipa"))
+    .arg(lang)
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()?;
     child.stdin.take().unwrap().write_all(text.as_bytes())?;
     let out = child.wait_with_output()?;
     let mut p = String::from_utf8(out.stdout)?
@@ -249,8 +247,8 @@ impl Engine {
             .into());
         }
         let path = root.join("models").join(FILES[id]);
-        if !binary("onnxruntime.dll").is_file() {
-            return Err("Missing onnxruntime.dll. Reinstall Runner.".into());
+        if !binary(ORT_LIBRARY).is_file() {
+            return Err("Missing ONNX Runtime. Reinstall Neupane TTS.".into());
         }
         let key = (cfg, path.clone());
         let mut fallback = String::new();
@@ -261,7 +259,7 @@ impl Engine {
                     return Err(format!("Install {} in Engine first.", MODELS[id]).into());
                 }
                 report(format!("Loading {}", MODELS[id]));
-                let gpu = cfg.gpu && id == 0 && fallback.is_empty();
+                let gpu = cfg!(windows) && cfg.gpu && id == 0 && fallback.is_empty();
                 if cfg.gpu && id != 0 {
                     fallback = "DirectML requires FP32".into()
                 }
@@ -340,11 +338,18 @@ impl Engine {
     }
 }
 
+#[cfg(windows)]
 #[link(name = "kernel32")]
 unsafe extern "system" {
     fn GetSystemTimes(idle: *mut u64, kernel: *mut u64, user: *mut u64) -> i32;
     fn GlobalMemoryStatusEx(buf: *mut u64) -> i32;
 }
+#[cfg(target_os = "macos")]
+pub fn monitor() -> String {
+    let cores = std::thread::available_parallelism().map_or(1, usize::from);
+    format!("Apple silicon  ·  {cores} logical CPUs")
+}
+#[cfg(windows)]
 pub fn monitor() -> String {
     static PRIOR: Mutex<(u64, u64)> = Mutex::new((0, 0));
     let (mut idle, mut kernel, mut user) = (0, 0, 0);

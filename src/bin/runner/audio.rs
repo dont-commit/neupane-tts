@@ -125,14 +125,15 @@ impl Take {
             }
             "mp3" => {
                 use std::io::Write;
-                use std::os::windows::process::CommandExt;
-                use std::process::{Command, Stdio};
-                let mut child = Command::new(binary("runner-mp3.exe"))
-                    .args([q.rate.to_string(), q.kbps.to_string(), channels.to_string()])
-                    .creation_flags(0x08000000)
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .spawn()?;
+                use std::process::Stdio;
+                let mut child = command(binary(&format!(
+                    "runner-mp3{}",
+                    std::env::consts::EXE_SUFFIX
+                )))
+                .args([q.rate.to_string(), q.kbps.to_string(), channels.to_string()])
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .spawn()?;
                 child.stdin.take().unwrap().write_all(&raw(pcm))?;
                 let out = child.wait_with_output()?;
                 if !out.status.success() || out.stdout.is_empty() {

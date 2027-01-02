@@ -1,4 +1,4 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 use eframe::egui::*;
 use kokoro_en::KokoroTts;
 use rodio::{OutputStream, Sink, buffer::SamplesBuffer};
@@ -46,6 +46,27 @@ type Res<T> = Result<T, Box<dyn std::error::Error>>;
 fn binary(s: &str) -> PathBuf {
     std::env::current_exe().unwrap().parent().unwrap().join(s)
 }
+#[cfg(windows)]
+const ORT_LIBRARY: &str = "onnxruntime.dll";
+#[cfg(target_os = "macos")]
+const ORT_LIBRARY: &str = "../Frameworks/libonnxruntime.dylib";
+#[cfg(windows)]
+const OPEN_FOLDER: &str = "explorer.exe";
+#[cfg(target_os = "macos")]
+const OPEN_FOLDER: &str = "/usr/bin/open";
+
+fn command(path: impl AsRef<std::ffi::OsStr>) -> std::process::Command {
+    let cmd = std::process::Command::new(path);
+    #[cfg(windows)]
+    let cmd = {
+        use std::os::windows::process::CommandExt;
+        let mut cmd = cmd;
+        cmd.creation_flags(0x08000000);
+        cmd
+    };
+    cmd
+}
+
 fn data_dir() -> PathBuf {
     std::env::var_os("KOKORO_DATA")
         .map(PathBuf::from)
@@ -53,6 +74,10 @@ fn data_dir() -> PathBuf {
             if portable() {
                 return binary("Data");
             }
+            #[cfg(target_os = "macos")]
+            let root = PathBuf::from(std::env::var_os("HOME").expect("Missing home directory"))
+                .join("Library/Application Support");
+            #[cfg(windows)]
             let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
             let legacy = root.join("KokoroRunner");
             if legacy.is_dir() && !root.join("NeupaneTTS").exists() {
@@ -68,7 +93,7 @@ fn main() {
     std::panic::set_hook(Box::new(|err| {
         let _ = fs::write(data_dir().join("panic.log"), err.to_string());
     }));
-    let cpu = binary("onnxruntime.dll");
+    let cpu = binary(ORT_LIBRARY);
     // Configure the process before any worker starts. English uses built-in
     // pronunciation even if an unrelated eSpeak binary is on PATH.
     unsafe {

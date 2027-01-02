@@ -148,7 +148,17 @@ pub fn run() -> Res<()> {
         Box::new(|cc| {
             let ctx = &cc.egui_ctx;
             let mut fonts = FontDefinitions::default();
+            #[cfg(target_os = "macos")]
+            {
+                let body = fonts.families[&FontFamily::Proportional].clone();
+                fonts.families.insert(FontFamily::Name("semibold".into()), body);
+                let data = fs::read(binary("../Resources/MaterialIcons-Regular.ttf"))?;
+                fonts.font_data.insert("icons".into(), FontData::from_owned(data).into());
+                fonts.families.insert(FontFamily::Name("symbols".into()), vec!["icons".into()]);
+            }
+            #[cfg(windows)]
             let dir = PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("Fonts");
+            #[cfg(windows)]
             for (name, family) in [
                 ("segoeui", FontFamily::Proportional),
                 ("segmdl2", FontFamily::Name("symbols".into())),
@@ -279,10 +289,11 @@ impl Runner {
             }
             new_script()
         });
-        let config = fs::read(data_dir().join("engine.json"))
+        let config: Config = fs::read(data_dir().join("engine.json"))
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
+        let config = Config { gpu: cfg!(windows) && config.gpu, ..config };
         Self {
             timeline: Timeline::new(),
             p,
@@ -1903,7 +1914,7 @@ impl Runner {
 
                                             if btn(ui, "Open data folder", 140., false, true).clicked()
                                             {
-                                                let _ = std::process::Command::new("explorer.exe")
+                                                let _ = std::process::Command::new(OPEN_FOLDER)
                                                     .arg(data_dir())
                                                     .spawn();
                                             }
@@ -1927,11 +1938,13 @@ impl Runner {
                                         self.perf(ui);
                                         ui.horizontal(|ui| {
                                             ui.selectable_value(&mut self.config.gpu, false, "CPU");
+                                            #[cfg(windows)] {
                                             ui.selectable_value(
                                                 &mut self.config.gpu,
                                                 true,
                                                 "DirectML GPU · Experimental",
                                             );hint(ui,"CPU and DirectML","CPU uses your processor. DirectML tries the graphics processor for FP32. Runner retries on CPU if this fails. Threads control parallel work. Start with automatic.");
+                                            }
                                         });
                                         if self.config.gpu {
                                             ui.label(

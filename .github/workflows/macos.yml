@@ -1,0 +1,43 @@
+name: macOS desktop
+on:
+  push:
+    branches: [macos-preview]
+    tags: ['macos-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apple-silicon:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      KOKORO_ESPEAK_NG: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target/release
+          key: mac-arm64-v1-${{ hashFiles('Cargo.lock','Cargo.toml') }}-${{ github.sha }}
+          restore-keys: mac-arm64-v1-${{ hashFiles('Cargo.lock','Cargo.toml') }}-
+      - name: Compile native desktop
+        run: |
+          test "$(uname -m)" = arm64
+          cargo build --release --locked --no-default-features --bin runner --bin runner-mp3
+      - name: Package app and disk image
+        run: bash tools/build-macos.sh
+      - name: Verify packaged editor and offline speech
+        run: bash tools/check-macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NeupaneTTS-macOS-arm64
+          path: |
+            dist/mac/NeupaneTTS-macOS-arm64.dmg
+            dist/mac/NeupaneTTS-macOS-arm64.sha256
+          if-no-files-found: error
