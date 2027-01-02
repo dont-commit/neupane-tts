@@ -292,7 +292,12 @@ impl Runner {
         }
     }
     fn keys(&mut self, ctx: &Context) {
-        let ctrl = |k| ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, k));
+        let ctrl = |k| ctx.input_mut(|i| {
+            i.consume_key(Modifiers::CTRL, k)
+                || (cfg!(target_os = "macos")
+                    && !matches!(k, Key::M | Key::Space)
+                    && i.consume_key(Modifiers::COMMAND, k))
+        });
         if self.page == 0 && ctx.input_mut(|i| i.consume_key(Modifiers::ALT, Key::ArrowUp)) {
             self.change(self.selected, "up")
         }
@@ -318,7 +323,8 @@ impl Runner {
             self.seek_by(5.)
         }
         if self.page == 0 || self.page == 2 || self.page == 6 || self.page == 7 {
-            if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL | Modifiers::SHIFT, Key::Z))
+            if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL | Modifiers::SHIFT, Key::Z)
+                || i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z))
                 || ctrl(Key::Y)
             {
                 self.undo(true)

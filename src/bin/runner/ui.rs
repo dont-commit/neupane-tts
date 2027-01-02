@@ -2108,10 +2108,10 @@ impl eframe::App for Runner {
         if self.busy {
             ctx.request_repaint_after(Duration::from_millis(180))
         }
-        if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::S)) {
+        if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::S) || i.consume_key(Modifiers::COMMAND, Key::S)) {
             self.save_as()
         }
-        if self.page == 0 && ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::Enter)) {
+        if self.page == 0 && ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::Enter) || i.consume_key(Modifiers::COMMAND, Key::Enter)) {
             self.render(false, false, None)
         }
         if !self.d.focus {

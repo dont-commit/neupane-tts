@@ -257,7 +257,7 @@ impl Runner {
         {
             self.toggle_focus(ctx)
         }
-        if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::F)) {
+        if ctx.input_mut(|i| i.consume_key(Modifiers::CTRL, Key::F) || i.consume_key(Modifiers::COMMAND, Key::F)) {
             self.d.tools = true;
             self.d.tool = 0;
             self.page = 0;

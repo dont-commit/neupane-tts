@@ -14,6 +14,36 @@ export KOKORO_DATA="$tmp/Test Profile"
 export KOKORO_ASSETS="$KOKORO_DATA/Assets"
 mkdir -p "$KOKORO_DATA"
 trap 'cat "$KOKORO_DATA"/*.err "$KOKORO_DATA"/*.log "$KOKORO_DATA"/progress.txt 2>/dev/null || true' ERR
+# Verify the packaged first-run window without recording the desktop.
+cat > "$tmp/window.swift" <<'SWIFT'
+import CoreGraphics
+import Foundation
+let app = Process()
+app.executableURL = URL(fileURLWithPath: CommandLine.arguments[1])
+try app.run()
+defer { if app.isRunning { app.terminate() } }
+var found = false
+for _ in 0..<80 {
+    Thread.sleep(forTimeInterval: 0.25)
+    guard app.isRunning else { break }
+    let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+    for w in windows {
+        guard w["kCGWindowOwnerPID"] as? Int32 == app.processIdentifier,
+              w["kCGWindowLayer"] as? Int == 0,
+              let bounds = w["kCGWindowBounds"] as? [String: Double],
+              let width = bounds["Width"], width >= 700,
+              let height = bounds["Height"], height >= 400 else { continue }
+        print("PASS native window", width, height)
+        found = true
+    }
+    if found { break }
+}
+if !found { if app.isRunning { app.terminate() }; exit(1) }
+SWIFT
+KOKORO_DATA="$tmp/first-run" swift "$tmp/window.swift" "$bin" || {
+  cat "$tmp/first-run/panic.log" 2>/dev/null || true
+  exit 1
+}
 for mode in editor downloads cpu creator production; do
   "$bin" --check "$mode"
   cat "$KOKORO_DATA/$mode.log"

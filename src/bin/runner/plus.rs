@@ -259,7 +259,7 @@ impl Runner {
             .filter(|a| a.2.starts_with("voices/") && a.3.metadata().is_ok_and(|m| m.len() == a.1))
             .count();
         ui.horizontal(|ui| {
-            ui.label(title("Kokoro", 18.));hint(ui,"Model precision","FP32 is the original model and supports DirectML. FP16 and INT8 use fewer bits per weight and less disk space. They run on CPU here. Use Benchmark to compare speed on this computer.");
+            ui.label(title("Kokoro", 18.));hint(ui,"Model precision","FP32 is the original model and supports DirectML on Windows. FP16 and INT8 use fewer bits per weight and less disk space. They run on CPU here. Use Benchmark to compare speed on this computer.");
             ui.label(sub(format!(
                 "{count} voices   /   {:.1} MB installed",
                 size as f64 / 1e6
