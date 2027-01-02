@@ -1,5 +1,16 @@
 # Neupane TTS 1.5 verification
 
+## macOS preview 1
+
+The [Apple silicon run](https://github.com/dont-commit/neupane-tts/actions/runs/53332988279) built the release from [1d3ccc2](https://github.com/dont-commit/neupane-tts/commit/1d3ccc278f02fbb7213c6fd8f037039bfe574119) and tested the mounted DMG on a hosted Mac.
+
+- Verified the disk image checksum, arm64 binaries, ad hoc app signature and a visible 1024 × 674 first-run window.
+- Tested interrupted downloads, retry and repair, both model installations, all 54 Kokoro voices and the language helper. The CLI rendered non-silent Pocket and Spanish WAV files at 24 kHz.
+- Passed editor, playback buffering, pause and resume during generation, batch, recovery, history, caption, loudness and export checks. The system audio utility parsed the exported MP3.
+- The [Mac guide](MACOS.md) covers installation, source builds and manual checks. The automated tests did not assess sound through a device, Gatekeeper behavior after browser download, VoiceOver or Retina appearance.
+
+## Windows x64
+
 Windows x64 release candidate. See the [native audit](AUDIT.md) and [remaining release checks](ROADMAP.md). The UI preview uses a separate feature build. The release EXE omits its input and screenshot hooks.
 
 | Coverage | Local result |

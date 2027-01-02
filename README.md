@@ -1,17 +1,20 @@
 # Neupane TTS
 
-**A creator-focused voiceover editor for Windows.** Write a YouTube script, audition a few voices and cut the narration on a timeline. If one sentence changes, regenerate that clip and keep the takes you already approved.
+**A creator-focused voiceover editor for Windows and macOS.** Write a YouTube script, audition a few voices and cut the narration on a timeline. If one sentence changes, regenerate that clip and keep the takes you already approved.
 
 Neupane TTS runs locally on CPU in a native Rust interface. Once a voice engine is installed, you can keep working offline without an account.
 
 <p>
   <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Setup.exe"><img src="assets/download-installer.svg" width="223" height="46" alt="Download Windows installer"></a>
   <a href="https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Windows-x64.zip"><img src="assets/download-portable.svg" width="205" height="46" alt="Download portable ZIP"></a>
+  <a href="https://github.com/dont-commit/neupane-tts/releases/download/mac-preview-1/NeupaneTTS-macOS-arm64.dmg"><img src="assets/download-mac.svg" width="205" height="46" alt="Download the macOS preview for Apple silicon"></a>
 </p>
 
 **Windows x64 · 1.5.0 RC 2** · [Release notes](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.2) · [Checksums](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/SHA256SUMS.txt) · [Source ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Source.zip)
 
-This preview is unsigned. Windows may show an unknown publisher warning. Verify the download against the SHA-256 checksums before running it.
+**macOS 14+ · Apple silicon preview** · [Setup and build guide](MACOS.md) · [Release notes](https://github.com/dont-commit/neupane-tts/releases/tag/mac-preview-1) · [Checksum](https://github.com/dont-commit/neupane-tts/releases/download/mac-preview-1/NeupaneTTS-macOS-arm64.sha256)
+
+The Mac preview is ad hoc signed and has no Apple notarization. macOS may block launch. The Windows preview is unsigned. Windows may show an unknown publisher warning. Verify the download against the SHA-256 checksums before running it.
 
 ![Neupane TTS in light mode with two voices, captions and the Listen during generation control](assets/timeline-light.png)
 
@@ -19,16 +22,16 @@ This preview is unsigned. Windows may show an unknown publisher warning. Verify 
 
 ## Get started
 
-1. Run the [Windows installer](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Setup.exe), or extract the entire [portable ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Windows-x64.zip) and open `NeupaneTTS.exe`. Keep the DLLs and helpers together.
+1. On Mac, open the [disk image](https://github.com/dont-commit/neupane-tts/releases/download/mac-preview-1/NeupaneTTS-macOS-arm64.dmg) and drag **Neupane TTS** to Applications. On Windows, run the [Windows installer](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Setup.exe), or extract the entire [portable ZIP](https://github.com/dont-commit/neupane-tts/releases/download/v1.5.0-rc.2/NeupaneTTS-Windows-x64.zip) and open `NeupaneTTS.exe`. Keep the DLLs and helpers together.
 2. Click **Download Kokoro** or **Download Pocket TTS**. The app fetches and verifies the files and opens your editor. If an engine is already available, choose **Use**. You can also open the editor offline.
-3. Paste your script, choose a voice under **Clip settings**, then select **Generate all** or press **Ctrl+Enter**. Play the result and export your audio.
+3. Paste your script, choose a voice under **Clip settings**, then select **Generate all** or press **Ctrl+Enter** (**Command+Return** on Mac). Play the result and export your audio.
 
 | First download | Includes | Best for |
 | --- | --- | --- |
 | Kokoro · 354 MB | FP32 model and 54 voices | Multiple speakers, accents and custom blends |
-| Pocket TTS · up to 177 MB | English Q8_0 model, Alba and audio.cpp CPU helper | Single-speaker English narration |
+| Pocket TTS · 177 MB on Windows, 182 MB on Mac | English Q8_0 model, Alba and audio.cpp CPU helper | Single-speaker English narration |
 
-**Engine** lets you change the starting engine, repair files, locate existing models or download a second engine. Optional Kokoro FP16 and INT8 models and the 9 MB language helper are available separately. Downloads use Windows curl over HTTPS with pinned SHA-256 checks. Cancel a download and retry to reuse completed files. A partial file starts over.
+**Engine** lets you change the starting engine, repair files, locate existing models or download a second engine. Optional Kokoro FP16 and INT8 models and the language helper are available separately. Downloads use the system curl over HTTPS with pinned SHA-256 checks. Cancel a download and retry to reuse completed files. A partial file starts over.
 
 [Listen to Heart at FP16](assets/examples/heart-fp16.wav) or [INT8](assets/examples/heart-int8.wav) to compare the smaller Kokoro models.
 
@@ -39,7 +42,7 @@ This preview is unsigned. Windows may show an unknown publisher warning. Verify 
 - **Listen while you work.** Turn on **Listen during generation** in the Timeline toolbar. Use the square Pause button or **Ctrl+Space** to pause and resume the audio while generation continues.
 - **Keep the good takes.** Audition variations, lock approved lines and regenerate edits. The timeline shows waveform peaks, voice lanes and captions. Switch to Script view for longer edits.
 - **Deliver to your editor.** Apply loudness presets for YouTube, Shorts, podcasts or audiobooks. Export WAV, FLAC or MP3, individual clips, chapters and SRT, WebVTT or JSON captions. Review estimated word timings before publishing.
-- **Work in batches.** Process folders in a batch or use the [CLI and optional localhost API](RUNNER.md#automation). Windows controls light and dark mode by default.
+- **Work in batches.** Process folders in a batch or use the [CLI and optional localhost API](RUNNER.md#automation). Your system controls light and dark mode by default.
 
 ## Support Neupane TTS
 
@@ -48,6 +51,10 @@ If Neupane TTS helped you finish a voiceover, please consider a **one-time $3 do
 <a href="https://www.patreon.com/cw/neupane"><img src="assets/support.svg" width="211" height="44" alt="Donate $3 on Patreon"></a>
 
 Choose **small support** on [Patreon](https://www.patreon.com/cw/neupane) for the one-time payment.
+
+## Build on macOS
+
+See [Build and verify on Apple silicon](MACOS.md#build-and-verify).
 
 ## Build on Windows
 
@@ -64,9 +71,9 @@ See [build and packaging](BUILD.md), [verification](TESTING.md), [UI audit](AUDI
 
 ## Local data and limitations
 
-Speech runs offline after setup. Downloads contact Hugging Face, GitHub or PyPI file hosting. The app stores drafts, settings, downloaded models, cache and recordings under `%LOCALAPPDATA%\NeupaneTTS`. Existing KokoroRunner profiles continue in their original folder. Portable mode uses `Data` beside the executable after restart. Keep backups of projects and takes.
+Speech runs offline after setup. Downloads contact Hugging Face, GitHub or PyPI file hosting. The app stores drafts, settings, downloaded models, cache and recordings under `%LOCALAPPDATA%\NeupaneTTS` on Windows and `~/Library/Application Support/NeupaneTTS` on macOS. Existing KokoroRunner profiles continue in their original folder. Windows portable mode uses `Data` beside the executable after restart. Keep backups of projects and takes.
 
-Pocket runs a separate local helper and passes text through its command line. Other local processes with permission to inspect it may see the text. Pocket speed changes also affect pitch. Non-English pronunciation and DirectML acceleration are experimental. For folder layouts, repair and offline setup, see the [user guide](RUNNER.md).
+Pocket runs a separate local helper and passes text through its command line. Other local processes with permission to inspect it may see the text. Pocket speed changes also affect pitch. Non-English pronunciation and Windows DirectML acceleration are experimental. For folder layouts, repair and offline setup, see the [user guide](RUNNER.md).
 
 ## Credits and licensing
 

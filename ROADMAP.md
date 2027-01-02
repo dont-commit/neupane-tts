@@ -6,7 +6,7 @@
 
 - [x] Port the native editor, first-run engine downloads, CPU runtime, export helpers and data folders to Apple silicon. See the [Mac guide](MACOS.md).
 - [x] Package a DMG with an Applications shortcut, ad hoc signature, license notices and SHA-256 file.
-- [ ] Verify the mounted app on an Apple silicon runner before offering downloads.
+- [x] [Verified the mounted app](https://github.com/dont-commit/neupane-tts/actions/runs/53332988279) on Apple silicon, including the first-run window, downloads, both engines, all 54 Kokoro voices, captions and audio exports. [Download the Mac preview](https://github.com/dont-commit/neupane-tts/releases/tag/mac-preview-1).
 - [ ] Test playback on speakers and headphones, audio device changes, VoiceOver, display scaling and app upgrades on another Mac.
 - [ ] Evaluate Developer ID signing and notarization before a stable Mac release. Intel Macs remain untested.
 
