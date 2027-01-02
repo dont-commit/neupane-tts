@@ -28,7 +28,7 @@ cp "$ort/ThirdPartyNotices.txt" "$lic/ONNXRuntime-ThirdParty.txt"
 icons=https://raw.githubusercontent.com/google/material-design-icons/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7
 fetch "$icons/font/MaterialIcons-Regular.ttf" "$res/MaterialIcons-Regular.ttf" ef149f08bdd2ff09a4e2c8573476b7b0f3fbb15b623954ade59899e7175bedda
 fetch "$icons/LICENSE" "$lic/Material-Icons.txt" 58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd
-cp LICENSE NOTICE LICENSING.md RUNNER.md "$res/"
+cp LICENSE NOTICE LICENSING.md RUNNER.md MACOS.md "$res/"
 cp licenses/*.txt "$lic/"
 python3 tools/mac-notices.py "$lic"
 cp target/release/runner "$bin/NeupaneTTS"
@@ -56,7 +56,7 @@ cat > "$bundle/Info.plist" <<'PLIST'
 PLIST
 plutil -lint "$bundle/Info.plist"
 for f in "$bin/"* "$bundle/Frameworks/libonnxruntime.dylib"; do
-  lipo -verify_arch arm64 "$f"
+  lipo "$f" -verify_arch arm64
   otool -L "$f"
   codesign --force --sign - "$f"
 done

@@ -2,6 +2,14 @@
 
 **Current milestone** — The [source repository](https://github.com/dont-commit/neupane-tts) is public. The [Windows x64 release candidate](https://github.com/dont-commit/neupane-tts/releases/tag/v1.5.0-rc.2) is available for testing. [Audit](AUDIT.md) and [verification results](TESTING.md) are available. Keep device, signing and public release checks separate from the software build.
 
+## Mac preview
+
+- [x] Port the native editor, first-run engine downloads, CPU runtime, export helpers and data folders to Apple silicon. See the [Mac guide](MACOS.md).
+- [x] Package a DMG with an Applications shortcut, ad hoc signature, license notices and SHA-256 file.
+- [ ] Verify the mounted app on an Apple silicon runner before offering downloads.
+- [ ] Test playback on speakers and headphones, audio device changes, VoiceOver, display scaling and app upgrades on another Mac.
+- [ ] Evaluate Developer ID signing and notarization before a stable Mac release. Intel Macs remain untested.
+
 ## Public repository preparation
 
 - [x] Publish an independent, reviewed source tree. Exclude local history, build output, machine details, diagnostics and private data.

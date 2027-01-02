@@ -36,7 +36,11 @@ for _ in 0..<80 {
         print("PASS native window", width, height)
         found = true
     }
-    if found { break }
+    if found {
+        Thread.sleep(forTimeInterval: 1)
+        found = app.isRunning
+        break
+    }
 }
 if !found { if app.isRunning { app.terminate() }; exit(1) }
 SWIFT
@@ -44,7 +48,9 @@ KOKORO_DATA="$tmp/first-run" swift "$tmp/window.swift" "$bin" || {
   cat "$tmp/first-run/panic.log" 2>/dev/null || true
   exit 1
 }
-for mode in editor downloads cpu creator production; do
+KOKORO_ASSETS="$KOKORO_DATA/Manager-fixture" "$bin" --check manager
+cat "$KOKORO_DATA/manager.log"
+for mode in editor downloads cpu creator production voices; do
   "$bin" --check "$mode"
   cat "$KOKORO_DATA/$mode.log"
 done

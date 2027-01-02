@@ -1,6 +1,6 @@
 # Desktop port assessment
 
-The speech library and the Windows desktop binary have different dependencies. A passing library job on Linux or macOS does not validate the editor. Keep the Windows build as the reference implementation and extract platform services before enabling another target.
+The [macOS preview](MACOS.md) targets Apple silicon with CPU inference. A separate workflow builds and checks the packaged editor. Windows x64 remains the reference platform. The table tracks ongoing platform work and future coverage.
 
 | Area | Linux | macOS |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ The speech library and the Windows desktop binary have different dependencies. A
 | Packaging | Prototype a tarball, then assess AppImage or Flatpak including codecs, licenses and runtime dependencies. | Build a signed .app with embedded helpers and libraries. Validate notarization, upgrades and removal before distributing a DMG. |
 | CI | Build the actual editor on Ubuntu. Run CPU, archive, document and export tests plus an Xvfb smoke test. | Build and test the actual editor for each shipping architecture. Use real Macs for audio and accessibility. |
 
-First isolate Windows-only file dialogs, process flags, resource branding, font paths, data directories, notifications, display enumeration, performance counters and DirectML. Keep project serialization platform neutral. Exchange a project with locked takes between all systems and verify audio hashes. Do not claim a port until the packaged app runs offline on a clean target.
+Keep project serialization platform neutral. Exchange a project with locked takes between all systems and verify audio hashes. Check offline generation on a clean target.
 
 ## Windows GPU decision
 

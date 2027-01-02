@@ -1,8 +1,8 @@
-Neupane TTS · Windows narration editor
+Neupane TTS · Windows and macOS narration editor
 Based on pguso/kokoro (revision b42bd5c) under Apache-2.0.
 https://github.com/pguso/kokoro
 
-Changes include a native editor, Windows distribution, dynamic ONNX Runtime
+Changes include a native editor, Windows and macOS distribution, dynamic ONNX Runtime
 loading, explicit CPU and DirectML sessions, voice interpolation, document
 import, rendering, captions, local history and audio export.
 
@@ -12,6 +12,7 @@ at revision 1939ad2a8e416c0acfeecc08a694d14ef25f2231. The optional DirectML
 adapter reshapes six transposed convolutions without modifying model weights.
 See tools/derive-dml.cjs and assets/directml.txt.
 
+The macOS app uses Google Material Icons under Apache-2.0.
 Microsoft ONNX Runtime 1.24.4 is distributed with its license and notices.
 The separate runner-mp3 executable uses shine-rs 0.1.6, GNU Library GPL v2.
 Its Rust source, library source and license accompany the binary in licenses.
